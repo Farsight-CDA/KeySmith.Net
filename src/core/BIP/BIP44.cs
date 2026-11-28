@@ -84,7 +84,7 @@ public static class BIP44
 
             bool isHardened = segment[^1] is '\'' or 'h' or 'H';
 
-            if(!UInt32.TryParse(isHardened ? segment[..^1] : segment, NumberStyles.None, CultureInfo.InvariantCulture, out uint derivStep))
+            if(!TryParseIndex(isHardened ? segment[..^1] : segment, out uint derivStep))
             {
                 throw new ArgumentException($"Invalid derivation path. Failed to parse at index {pathIndex}", nameof(path));
             }
@@ -172,7 +172,7 @@ public static class BIP44
 
             bool isHardened = segment[^1] is '\'' or 'h' or 'H';
 
-            if(!UInt32.TryParse(isHardened ? segment[..^1] : segment, NumberStyles.None, CultureInfo.InvariantCulture, out uint derivStep))
+            if(!TryParseIndex(isHardened ? segment[..^1] : segment, out uint derivStep))
             {
                 return false;
             }
@@ -192,6 +192,17 @@ public static class BIP44
 
         elementsWritten = pathLength;
         return true;
+    }
+
+    private static bool TryParseIndex(ReadOnlySpan<char> digits, out uint index)
+    {
+        if(digits.ContainsAnyExceptInRange('0', '9'))
+        {
+            index = 0;
+            return false;
+        }
+
+        return UInt32.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out index);
     }
 
     private static uint EnsureValidIndex(uint index, [CallerArgumentExpression(nameof(index))] string? paramName = null)

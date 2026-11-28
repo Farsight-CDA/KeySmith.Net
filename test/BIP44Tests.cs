@@ -60,8 +60,10 @@ public class BIP44Tests
         "m/2C",                // hex digits
         "m/1e3",               // exponent
         "m/1.0",               // decimal point
-        "m/٤٤'",     // Arabic-Indic digits
-        "m/４４'",     // full-width digits
+        "m/1\0",               // trailing NUL
+        "m/1\0'/2",            // NUL before hardened marker
+        "m/٤٤'",               // Arabic-Indic digits
+        "m/４４'",              // full-width digits
     };
 
     [Theory]
