@@ -69,7 +69,7 @@ public class ED25519Tests
         var (_, signature) = SignMessage();
 
         // Non-canonical encoding (y >= p), not a valid point encoding
-        byte[] malformedPublicKey = Enumerable.Repeat((byte) 0xFF, _curve.PublicKeyLength).ToArray();
+        byte[] malformedPublicKey = [.. Enumerable.Repeat((byte) 0xFF, _curve.PublicKeyLength)];
         Assert.False(_curve.Verify(malformedPublicKey, _message, signature));
     }
 
