@@ -23,9 +23,6 @@ jobs:
       - name: Run Tests
         run: dotnet test
 
-      - name: Build the project
-        run: dotnet build --configuration Release --no-restore
-
       - name: Calculate next package version
         id: package_version
         shell: bash
@@ -33,12 +30,12 @@ jobs:
           version="$(dotnet msbuild src/core/Keysmith.Net.csproj -nologo -getProperty:Version)"
 
           if [[ -z "$version" ]]; then
-            echo "Could not find Version element in src/core/Keysmith.Net.csproj"
+            echo "Could not evaluate Version of src/core/Keysmith.Net.csproj"
             exit 1
           fi
 
           if [[ ! "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-.*)?$ ]]; then
-            echo "Unexpected Version format '$version' in src/core/Keysmith.Net.csproj"
+            echo "Unexpected Version format '$version' of src/core/Keysmith.Net.csproj"
             exit 1
           fi
 
@@ -48,6 +45,10 @@ jobs:
           package_version="$base_version-private.$build_number.$run_attempt"
 
           echo "version=$package_version" >> "$GITHUB_OUTPUT"
+          echo "file_version=$base_version.$build_number" >> "$GITHUB_OUTPUT"
+
+      - name: Build the project
+        run: dotnet build --configuration Release --no-restore /p:Version=${{ steps.package_version.outputs.version }} /p:FileVersion=${{ steps.package_version.outputs.file_version }}
 
       - name: Pack the project
         run: dotnet pack --configuration Release --no-build --output ./nupkgs /p:Version=${{ steps.package_version.outputs.version }}
