@@ -38,8 +38,16 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
         _curve = curve;
 
         _privateKey = privateKey.ToArray();
-        _publicKey = new byte[_curve.PublicKeyLength];
-        curve.MakePublicKey(_privateKey, _publicKey);
+        try
+        {
+            _publicKey = new byte[_curve.PublicKeyLength];
+            curve.MakePublicKey(_privateKey, _publicKey);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(_privateKey);
+            throw;
+        }
     }
     ///
     protected BaseEdwardHdWallet(TCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<char> path)
@@ -51,31 +59,39 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
         }
         _curve = curve;
 
-        _privateKey = new byte[32];
         Span<byte> buffer = stackalloc byte[32];
+        _privateKey = new byte[32];
         try
         {
             if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
             {
                 throw new ArgumentException("Invalid path", nameof(path));
             }
+
+            _publicKey = new byte[_curve.PublicKeyLength];
+            curve.MakePublicKey(_privateKey, _publicKey);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(_privateKey);
+            throw;
         }
         finally
         {
             CryptographicOperations.ZeroMemory(buffer);
         }
-
-        _publicKey = new byte[_curve.PublicKeyLength];
-        curve.MakePublicKey(_privateKey, _publicKey);
     }
     ///
     protected BaseEdwardHdWallet(TCurve curve, string mnemonic, string passphrase, ReadOnlySpan<char> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        ArgumentNullException.ThrowIfNull(mnemonic);
+        ArgumentNullException.ThrowIfNull(passphrase);
         _curve = curve;
 
         Span<byte> seed = stackalloc byte[64];
         Span<byte> buffer = stackalloc byte[32];
+        _privateKey = new byte[32];
         try
         {
             if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
@@ -83,20 +99,24 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
                 throw new ArgumentException("Invalid mnemonics", nameof(mnemonic));
             }
 
-            _privateKey = new byte[32];
             if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
             {
                 throw new ArgumentException("Invalid path", nameof(path));
             }
+
+            _publicKey = new byte[_curve.PublicKeyLength];
+            curve.MakePublicKey(_privateKey, _publicKey);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(_privateKey);
+            throw;
         }
         finally
         {
             CryptographicOperations.ZeroMemory(seed);
             CryptographicOperations.ZeroMemory(buffer);
         }
-
-        _publicKey = new byte[_curve.PublicKeyLength];
-        curve.MakePublicKey(_privateKey, _publicKey);
     }
     /// <summary>
     /// Signs the given message and returns the signature as an array.
