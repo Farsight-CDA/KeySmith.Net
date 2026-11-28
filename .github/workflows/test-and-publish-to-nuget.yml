@@ -28,6 +28,11 @@ jobs:
       - name: Run Tests
         run: dotnet test --configuration Release --no-build
 
+      - name: Run Tests (globalization invariant mode)
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+        run: dotnet test --configuration Release --no-build
+
       - name: Pack the project
         run: dotnet pack --configuration Release --no-build --output ./nupkgs
 
