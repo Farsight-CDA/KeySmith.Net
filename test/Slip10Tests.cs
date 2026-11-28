@@ -6,6 +6,18 @@ namespace Keysmith.Net.Tests;
 
 public class Slip10Tests
 {
+    [Fact]
+    public void DerivePath_Should_ReturnMasterKey_WhenRawPathIsEmpty()
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        var (expectedKey, expectedChainCode) = Slip10.DeriveMasterKey(Secp256k1.Instance, seed);
+
+        var (key, chainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, ReadOnlySpan<uint>.Empty);
+
+        Assert.Equal(expectedKey, key);
+        Assert.Equal(expectedChainCode, chainCode);
+    }
+
     [Theory]
     [MemberData(nameof(Slip10TestVectors.Secp256k1), MemberType = typeof(Slip10TestVectors))]
     public void Secp256k1_Should_DeriveCorrectKeys_UsingTestVectors(Slip10TestVector testVector)

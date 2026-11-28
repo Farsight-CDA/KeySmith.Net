@@ -61,16 +61,12 @@ public static class Slip10
     /// </summary>
     /// <param name="curve">Elliptic Curve to use</param>
     /// <param name="seed">Seed to base the derivation on</param>
-    /// <param name="path">Raw path to use</param>
-    /// <returns>Tuple of derived child key and the corresponding chain code</returns>
-    /// <exception cref="ArgumentException"></exception>
+    /// <param name="path">Raw path to use. An empty path selects the master key.</param>
+    /// <returns>Tuple of the derived key and its corresponding chain code</returns>
+    /// <exception cref="ArgumentNullException">The curve is null.</exception>
     public static (byte[], byte[]) DerivePath(ECCurve curve, ReadOnlySpan<byte> seed, params ReadOnlySpan<uint> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
-        if(path.Length == 0)
-        {
-            throw new ArgumentException("Path cannot be empty", nameof(path));
-        }
 
         byte[] keyBuffer = new byte[32];
         byte[] chainCodeBuffer = new byte[32];
@@ -85,9 +81,9 @@ public static class Slip10
     /// </summary>
     /// <param name="curve">Elliptic curve to use</param>
     /// <param name="seed">Seed to base the derivation on</param>
-    /// <param name="keyDestination">Span to write the child key to</param>
+    /// <param name="keyDestination">Span to write the derived key to</param>
     /// <param name="chainCodeDestination">Span to write the chain code to</param>
-    /// <param name="path">Raw path to use</param>
+    /// <param name="path">Raw path to use. An empty path selects the master key.</param>
     /// <returns></returns>
     public static bool TryDerivePath(ECCurve curve, ReadOnlySpan<byte> seed,
         Span<byte> keyDestination, Span<byte> chainCodeDestination, params ReadOnlySpan<uint> path)
