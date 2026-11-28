@@ -32,6 +32,19 @@ public class Slip10Tests
         Assert.Equal(expectedChainCode, chainCode);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("n/44'/60'/0'/0/0")]
+    [InlineData("m//")]
+    [InlineData("m/invalid")]
+    [InlineData("m/2147483648")]
+    public void DerivePath_Should_ThrowArgumentException_WhenPathIsInvalid(string path)
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+
+        _ = Assert.Throws<ArgumentException>("path", () => Slip10.DerivePath(Secp256k1.Instance, seed, path));
+    }
+
     [Fact]
     public void TryDerivePath_Should_NotOverflowStack_WhenPathIsVeryLong()
     {

@@ -69,6 +69,7 @@ public static class Slip10
     /// <param name="path">Raw path to use. An empty path selects the master key.</param>
     /// <returns>Tuple of the derived key and its corresponding chain code</returns>
     /// <exception cref="ArgumentNullException">The curve is null.</exception>
+    /// <exception cref="NotSupportedException">The curve does not support the path.</exception>
     public static (byte[], byte[]) DerivePath(ECCurve curve, ReadOnlySpan<byte> seed, params ReadOnlySpan<uint> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
@@ -101,6 +102,10 @@ public static class Slip10
         {
             return false;
         }
+        if(!curve.IsSupportedPath(path))
+        {
+            return false;
+        }
 
         curve.DerivePath(seed, keyDestination, chainCodeDestination, path);
         return true;
@@ -114,7 +119,9 @@ public static class Slip10
     /// <param name="seed">Seed to base the derivation on</param>
     /// <param name="path">BIP44 spec derivation path</param>
     /// <returns>Tuple of derived child key and the corresponding chain code</returns>
-    /// <exception cref="ArgumentException"></exception>
+    /// <exception cref="ArgumentNullException">The curve is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is not a valid derivation path.</exception>
+    /// <exception cref="NotSupportedException">The curve does not support the path.</exception>
     public static (byte[], byte[]) DerivePath(ECCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<char> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
@@ -163,8 +170,43 @@ public static class Slip10
         {
             return false;
         }
+        if(!curve.IsSupportedPath(pathIndexes))
+        {
+            return false;
+        }
 
         curve.DerivePath(seed, keyDestination, chainCodeDestination, pathIndexes);
         return true;
+    }
+
+    /// <summary>
+    /// Checks whether the given path can be derived on the given curve.
+    /// </summary>
+    /// <param name="curve">Elliptic curve to use</param>
+    /// <param name="path">Raw path to check</param>
+    /// <returns>True if supported, false if not</returns>
+    public static bool IsSupportedPath(ECCurve curve, params ReadOnlySpan<uint> path)
+    {
+        ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        return curve.IsSupportedPath(path);
+    }
+
+    /// <summary>
+    /// Checks whether the given path is valid and can be derived on the given curve.
+    /// </summary>
+    /// <param name="curve">Elliptic curve to use</param>
+    /// <param name="path">BIP44 spec derivation path</param>
+    /// <returns>True if supported, false if not</returns>
+    public static bool IsSupportedPath(ECCurve curve, ReadOnlySpan<char> path)
+    {
+        ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+
+        int pathLength = BIP44.GetPathLength(path);
+        var pathIndexes = pathLength > MAX_STACKALLOC_PATH_LENGTH
+            ? new uint[pathLength]
+            : stackalloc uint[pathLength];
+
+        return BIP44.TryParse(path, pathIndexes, out _)
+            && curve.IsSupportedPath(pathIndexes);
     }
 }

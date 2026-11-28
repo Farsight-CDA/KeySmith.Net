@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Keysmith.Net.EC;
 
 /// <summary>
@@ -21,10 +23,18 @@ public abstract class ECCurve
     internal abstract void GetMasterKeyFromSeed(ReadOnlySpan<byte> seed, Span<byte> keyDestination, Span<byte> chainCodeDestination);
     internal abstract void GetChildKeyDerivation(Span<byte> currentKey, Span<byte> currentChainCode, uint index);
 
+    internal virtual bool IsSupportedPath(ReadOnlySpan<uint> path)
+        => true;
+
     internal void DerivePath(ReadOnlySpan<byte> seed,
         Span<byte> keyDestination, Span<byte> chainCodeDestination,
         params ReadOnlySpan<uint> path)
     {
+        if(!IsSupportedPath(path))
+        {
+            throw new NotSupportedException("The derivation path contains elements not supported by this curve");
+        }
+
         GetMasterKeyFromSeed(seed, keyDestination, chainCodeDestination);
 
         foreach(uint derivStep in path)

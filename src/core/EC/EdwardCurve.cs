@@ -65,6 +65,19 @@ public abstract class EdwardCurve : ECCurve
         }
     }
 
+    internal override bool IsSupportedPath(ReadOnlySpan<uint> path)
+    {
+        foreach(uint index in path)
+        {
+            if(index < Slip10.HARDENED_OFFSET)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     internal override void GetChildKeyDerivation(Span<byte> currentKey, Span<byte> currentChainCode, uint index)
     {
         if(index < Slip10.HARDENED_OFFSET)
