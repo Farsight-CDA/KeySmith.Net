@@ -51,7 +51,7 @@ public abstract class WeierstrassCurve : ECCurve
     /// <param name="key"></param>
     /// <returns></returns>
     public bool IsValidPrivateKey(BigInteger key)
-        => key < N && key != 0;
+        => key.Sign > 0 && key < N;
 
     /// <summary>
     /// Validates if the given key is valid for this ECCurve.
