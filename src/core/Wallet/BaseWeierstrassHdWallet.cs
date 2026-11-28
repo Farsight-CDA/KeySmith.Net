@@ -31,7 +31,12 @@ public abstract class BaseWeierstrassHdWallet<TCurve> : IDisposable
 
     private bool _disposed;
 
-    ///
+    /// <summary>
+    /// Creates a wallet from a raw private key. The key is used as is, without any derivation.
+    /// To derive the master key from a seed, use a seed constructor with the path <c>"m"</c> or an empty raw path.
+    /// </summary>
+    /// <param name="curve">Elliptic curve to use</param>
+    /// <param name="privateKey">Raw private key, not a seed</param>
     protected BaseWeierstrassHdWallet(TCurve curve, ReadOnlySpan<byte> privateKey)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
@@ -69,8 +74,14 @@ public abstract class BaseWeierstrassHdWallet<TCurve> : IDisposable
         curve.MakeCompressedPublicKey(_privateKey, _compressedPublicKey);
         curve.MakeUncompressedPublicKey(_privateKey, _uncompressedPublicKey);
     }
-    ///
-    protected BaseWeierstrassHdWallet(TCurve curve, ReadOnlySpan<byte> seed, params ReadOnlySpan<uint> path)
+    /// <summary>
+    /// Creates a wallet by deriving the given raw path from a seed.
+    /// The path is intentionally not <see langword="params"/>: omitting it would silently bind to the private key constructor.
+    /// </summary>
+    /// <param name="curve">Elliptic curve to use</param>
+    /// <param name="seed">Seed to base the derivation on</param>
+    /// <param name="path">Raw path to use. An empty path selects the master key.</param>
+    protected BaseWeierstrassHdWallet(TCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<uint> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
         _curve = curve;
