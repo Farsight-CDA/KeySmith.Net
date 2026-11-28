@@ -37,9 +37,18 @@ public abstract class ECCurve
 
         GetMasterKeyFromSeed(seed, keyDestination, chainCodeDestination);
 
-        foreach(uint derivStep in path)
+        try
         {
-            GetChildKeyDerivation(keyDestination, chainCodeDestination, derivStep);
+            foreach(uint derivStep in path)
+            {
+                GetChildKeyDerivation(keyDestination, chainCodeDestination, derivStep);
+            }
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(keyDestination);
+            CryptographicOperations.ZeroMemory(chainCodeDestination);
+            throw;
         }
     }
 }
