@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // NuGet native assets are resolved through the app's deps.json, this only restricts the OS fallback search
@@ -78,15 +79,20 @@ internal static unsafe partial class LibSodium
         }
     }
 
+    // libsodium exports cdecl functions, the platform default would be stdcall on Windows x86
     [LibraryImport(LIBRARY_NAME)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int sodium_init();
 
     [LibraryImport(LIBRARY_NAME)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int crypto_sign_ed25519_seed_keypair(byte* pk, byte* sk, byte* seed);
 
     [LibraryImport(LIBRARY_NAME)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int crypto_sign_ed25519_detached(byte* sig, ulong* siglen, byte* m, ulong mlen, byte* sk);
 
     [LibraryImport(LIBRARY_NAME)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int crypto_sign_ed25519_verify_detached(byte* sig, byte* m, ulong mlen, byte* pk);
 }
