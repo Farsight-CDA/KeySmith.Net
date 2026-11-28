@@ -18,6 +18,33 @@ public class Slip10Tests
         Assert.Equal(expectedChainCode, chainCode);
     }
 
+    [Fact]
+    public void DerivePath_Should_MatchRawPath_WhenPathExceedsStackallocThreshold()
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        uint[] rawPath = Enumerable.Range(0, 300).Select(i => (uint) i).ToArray();
+        string path = $"m/{String.Join('/', rawPath)}";
+        var (expectedKey, expectedChainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, rawPath);
+
+        var (key, chainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, path);
+
+        Assert.Equal(expectedKey, key);
+        Assert.Equal(expectedChainCode, chainCode);
+    }
+
+    [Fact]
+    public void TryDerivePath_Should_NotOverflowStack_WhenPathIsVeryLong()
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        string path = $"m{String.Concat(Enumerable.Repeat("/0", 3_000_000))}/invalid";
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
+
+        bool success = Slip10.TryDerivePath(Secp256k1.Instance, seed, key, chainCode, path);
+
+        Assert.False(success);
+    }
+
     [Theory]
     [MemberData(nameof(Slip10TestVectors.Secp256k1), MemberType = typeof(Slip10TestVectors))]
     public void Secp256k1_Should_DeriveCorrectKeys_UsingTestVectors(Slip10TestVector testVector)

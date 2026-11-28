@@ -15,6 +15,11 @@ public static class Slip10
     public const uint HARDENED_OFFSET = 2147483648u;
 
     /// <summary>
+    /// Maximum number of path segments buffered on the stack. Longer paths use a heap-allocated buffer.
+    /// </summary>
+    private const int MAX_STACKALLOC_PATH_LENGTH = 256;
+
+    /// <summary>
     /// Derives the master private key based on a seed.
     /// Implements <see href="https://github.com/satoshilabs/slips/blob/master/slip-0010.md#master-key-generation"/>.
     /// </summary>
@@ -117,7 +122,10 @@ public static class Slip10
         byte[] keyBuffer = new byte[32];
         byte[] chainCodeBuffer = new byte[32];
 
-        Span<uint> pathIndexes = stackalloc uint[BIP44.GetPathLength(path)];
+        int pathLength = BIP44.GetPathLength(path);
+        var pathIndexes = pathLength > MAX_STACKALLOC_PATH_LENGTH
+            ? new uint[pathLength]
+            : stackalloc uint[pathLength];
         BIP44.Parse(path, pathIndexes, out _);
 
         curve.DerivePath(seed, keyBuffer, chainCodeBuffer, pathIndexes);
@@ -147,7 +155,10 @@ public static class Slip10
             return false;
         }
 
-        Span<uint> pathIndexes = stackalloc uint[BIP44.GetPathLength(path)];
+        int pathLength = BIP44.GetPathLength(path);
+        var pathIndexes = pathLength > MAX_STACKALLOC_PATH_LENGTH
+            ? new uint[pathLength]
+            : stackalloc uint[pathLength];
         if(!BIP44.TryParse(path, pathIndexes, out _))
         {
             return false;
