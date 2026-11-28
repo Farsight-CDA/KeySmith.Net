@@ -91,4 +91,39 @@ public class BIP44Tests
         bool success = BIP44.TryParse(path, destination, out _);
         Assert.False(success);
     }
+
+    [Fact]
+    public void Path_Builders_Should_Accept_Max_Valid_Index()
+    {
+        const uint maxIndex = Slip10.HARDENED_OFFSET - 1;
+
+        Assert.Equal($"m/44'/60'/0'/0/{maxIndex}", BIP44.Ethereum(maxIndex));
+        Assert.Equal($"m/44'/118'/0'/0/{maxIndex}", BIP44.Cosmos(maxIndex));
+        Assert.Equal($"m/44'/501'/{maxIndex}'/0'", BIP44.Solana(maxIndex));
+
+        uint[] ethereum = new uint[5];
+        BIP44.Ethereum(ethereum, maxIndex);
+        Assert.Equal(BIP44.Parse(BIP44.Ethereum(maxIndex)), ethereum);
+
+        uint[] cosmos = new uint[5];
+        BIP44.Cosmos(cosmos, maxIndex);
+        Assert.Equal(BIP44.Parse(BIP44.Cosmos(maxIndex)), cosmos);
+
+        uint[] solana = new uint[4];
+        BIP44.Solana(solana, maxIndex);
+        Assert.Equal(BIP44.Parse(BIP44.Solana(maxIndex)), solana);
+    }
+
+    [Theory]
+    [InlineData(Slip10.HARDENED_OFFSET)]
+    [InlineData(UInt32.MaxValue)]
+    public void Path_Builders_Should_Throw_On_Index_Out_Of_Range(uint accountIndex)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Ethereum(accountIndex));
+        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Cosmos(accountIndex));
+        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Solana(accountIndex));
+        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Ethereum(new uint[5], accountIndex));
+        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Cosmos(new uint[5], accountIndex));
+        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Solana(new uint[4], accountIndex));
+    }
 }
