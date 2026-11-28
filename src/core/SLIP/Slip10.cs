@@ -72,9 +72,11 @@ public static class Slip10
     /// <param name="keyDestination">Span to write the master key to</param>
     /// <param name="chainCodeDestination">Span to write the chain code to</param>
     /// <returns>True if successful, false if not</returns>
+    /// <exception cref="ArgumentNullException">The curve is null.</exception>
     public static bool TryGetMasterKeyFromSeed(ECCurve curve, ReadOnlySpan<byte> seed, Span<byte> keyDestination, Span<byte> chainCodeDestination)
     {
-        if(curve is null || !IsValidSeedLength(seed))
+        ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        if(!IsValidSeedLength(seed))
         {
             return false;
         }
@@ -130,7 +132,8 @@ public static class Slip10
     /// <param name="keyDestination">Span to write the child key to</param>
     /// <param name="chainCodeDestination">Span to write the chain code to</param>
     /// <param name="path">BIP44 spec derivation path</param>
-    /// <returns></returns>
+    /// <returns>True if successful, false if not</returns>
+    /// <exception cref="ArgumentNullException">The curve is null.</exception>
     public static bool TryDerivePath(
         ECCurve curve,
         ReadOnlySpan<byte> seed,
@@ -139,7 +142,8 @@ public static class Slip10
         ReadOnlySpan<char> path
     )
     {
-        if(curve is null || !IsValidSeedLength(seed))
+        ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        if(!IsValidSeedLength(seed))
         {
             return false;
         }
@@ -173,6 +177,7 @@ public static class Slip10
     /// <param name="curve">Elliptic curve to use</param>
     /// <param name="path">BIP44 spec derivation path</param>
     /// <returns>True if supported, false if not</returns>
+    /// <exception cref="ArgumentNullException">The curve is null.</exception>
     public static bool IsSupportedPath(ECCurve curve, ReadOnlySpan<char> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));

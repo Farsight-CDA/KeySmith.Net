@@ -84,6 +84,35 @@ public class ED25519Tests
         _ = Assert.Throws<ArgumentException>(() => _curve.Verify(publicKey, _message, new byte[_curve.SignatureLength + 1]));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    [InlineData(33)]
+    [InlineData(64)]
+    public void MakePublicKey_Should_Throw_OnInvalidPrivateKeyLength(int privateKeyLength)
+    {
+        byte[] privateKey = new byte[privateKeyLength];
+
+        _ = Assert.Throws<ArgumentException>("privateKey", () => _curve.MakePublicKey(privateKey, new byte[_curve.PublicKeyLength]));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    [InlineData(33)]
+    public void MakePublicKey_Should_Throw_OnInvalidDestinationLength(int destinationLength)
+        => Assert.Throws<ArgumentException>("destination", () => _curve.MakePublicKey(_privateKey, new byte[destinationLength]));
+
+    [Fact]
+    public void MakePublicKey_Should_AcceptAllZeroPrivateKey()
+    {
+        byte[] publicKey = new byte[_curve.PublicKeyLength];
+
+        _curve.MakePublicKey(new byte[_curve.PrivateKeyLength], publicKey);
+
+        Assert.NotEqual(new byte[_curve.PublicKeyLength], publicKey);
+    }
+
     private static (byte[] PublicKey, byte[] Signature) SignMessage()
     {
         byte[] publicKey = new byte[_curve.PublicKeyLength];

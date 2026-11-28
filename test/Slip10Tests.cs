@@ -44,7 +44,7 @@ public class Slip10Tests
     {
         byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
 
-        _ = Assert.Throws<ArgumentException>("path", () => Slip10.DerivePath(Secp256k1.Instance, seed, path));
+        _ = Assert.Throws<ArgumentException>(nameof(path), () => Slip10.DerivePath(Secp256k1.Instance, seed, path));
     }
 
     [Theory]
@@ -160,6 +160,30 @@ public class Slip10Tests
     }
 
     [Fact]
+    public void TryGetMasterKeyFromSeed_Should_ThrowArgumentNullException_WhenCurveIsNull()
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
+
+        _ = Assert.Throws<ArgumentNullException>("curve", () => Slip10.TryGetMasterKeyFromSeed(null!, seed, key, chainCode));
+    }
+
+    [Fact]
+    public void TryDerivePath_Should_ThrowArgumentNullException_WhenCurveIsNull()
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
+
+        _ = Assert.Throws<ArgumentNullException>("curve", () => Slip10.TryDerivePath(null!, seed, key, chainCode, "m/0"));
+    }
+
+    [Fact]
+    public void IsSupportedPath_Should_ThrowArgumentNullException_WhenCurveIsNull()
+        => Assert.Throws<ArgumentNullException>("curve", static () => Slip10.IsSupportedPath(null!, "m/0"));
+
+    [Fact]
     public void TryDerivePath_Should_Succeed_WhenDestinationsAreAdjacent()
     {
         byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
@@ -176,49 +200,29 @@ public class Slip10Tests
 
     [Theory]
     [MemberData(nameof(Slip10TestVectors.Secp256k1), MemberType = typeof(Slip10TestVectors))]
-    public void Secp256k1_Should_DeriveCorrectKeys_UsingTestVectors(Slip10TestVector testVector)
+    public void Secp256k1_Should_DeriveCorrectKeys_UsingTestVectors(string seed, string derivationPath, string chainCode, string privateKey, string publicKey)
     {
-        var (privateKey, chainCode) = Slip10.DerivePath(
-            Secp256k1.Instance,
-            testVector.Seed,
-            testVector.DerivationPath
-        );
+        var (derivedKey, derivedChainCode) = Slip10.DerivePath(Secp256k1.Instance, Convert.FromHexString(seed), derivationPath);
 
-        Span<byte> publicKey = stackalloc byte[Secp256k1.Instance.CompressedPublicKeyLength];
-        Secp256k1.Instance.MakeCompressedPublicKey(privateKey, publicKey);
+        byte[] derivedPublicKey = new byte[Secp256k1.Instance.CompressedPublicKeyLength];
+        Secp256k1.Instance.MakeCompressedPublicKey(derivedKey, derivedPublicKey);
 
-        Assert.Equal(
-            testVector.ChainCode, chainCode
-        );
-        Assert.Equal(
-            testVector.PrivateKey, privateKey
-        );
-        Assert.Equal(
-            testVector.PublicKey, publicKey
-        );
+        Assert.Equal(Convert.FromHexString(chainCode), derivedChainCode);
+        Assert.Equal(Convert.FromHexString(privateKey), derivedKey);
+        Assert.Equal(Convert.FromHexString(publicKey), derivedPublicKey);
     }
 
     [Theory]
     [MemberData(nameof(Slip10TestVectors.ED25519), MemberType = typeof(Slip10TestVectors))]
-    public void ED25519_Should_DeriveCorrectKeys_UsingTestVectors(Slip10TestVector testVector)
+    public void ED25519_Should_DeriveCorrectKeys_UsingTestVectors(string seed, string derivationPath, string chainCode, string privateKey, string publicKey)
     {
-        var (privateKey, chainCode) = Slip10.DerivePath(
-            ED25519.Instance,
-            testVector.Seed,
-            testVector.DerivationPath
-        );
+        var (derivedKey, derivedChainCode) = Slip10.DerivePath(ED25519.Instance, Convert.FromHexString(seed), derivationPath);
 
-        Span<byte> publicKey = stackalloc byte[ED25519.Instance.PublicKeyLength];
-        ED25519.Instance.MakePublicKey(privateKey, publicKey);
+        byte[] derivedPublicKey = new byte[ED25519.Instance.PublicKeyLength];
+        ED25519.Instance.MakePublicKey(derivedKey, derivedPublicKey);
 
-        Assert.Equal(
-            testVector.ChainCode, chainCode
-        );
-        Assert.Equal(
-            testVector.PrivateKey, privateKey
-        );
-        Assert.Equal(
-            testVector.PublicKey, publicKey
-        );
+        Assert.Equal(Convert.FromHexString(chainCode), derivedChainCode);
+        Assert.Equal(Convert.FromHexString(privateKey), derivedKey);
+        Assert.Equal(Convert.FromHexString(publicKey), derivedPublicKey);
     }
 }

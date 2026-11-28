@@ -37,9 +37,15 @@ public abstract class BaseWeierstrassHdWallet<TCurve> : IDisposable
     /// </summary>
     /// <param name="curve">Elliptic curve to use</param>
     /// <param name="privateKey">Raw private key, not a seed</param>
+    /// <exception cref="ArgumentNullException"><paramref name="curve"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> is not a valid private key on <paramref name="curve"/>.</exception>
     protected BaseWeierstrassHdWallet(TCurve curve, ReadOnlySpan<byte> privateKey)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        if(!curve.IsValidPrivateKey(privateKey))
+        {
+            throw new ArgumentException($"Invalid private key, has to be {curve.PrivateKeyLength} bytes and in the range [1, n)", nameof(privateKey));
+        }
         _curve = curve;
 
         _privateKey = GC.AllocateArray<byte>(privateKey.Length, pinned: true);

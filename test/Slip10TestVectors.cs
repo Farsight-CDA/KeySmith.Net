@@ -1,18 +1,5 @@
 namespace Keysmith.Net.Tests;
 
-public record Slip10TestVector(byte[] Seed, string DerivationPath, byte[] ChainCode, byte[] PrivateKey, byte[] PublicKey)
-{
-    public Slip10TestVector(string seed, string derivationPath, string chainCode, string privateKey, string publicKey)
-        : this(
-            Convert.FromHexString(seed),
-            derivationPath,
-            Convert.FromHexString(chainCode),
-            Convert.FromHexString(privateKey),
-            Convert.FromHexString(publicKey)
-        )
-    {
-    }
-}
 public class Slip10TestVectors
 {
     private static readonly string _seed1 = "000102030405060708090a0b0c0d0e0f";
@@ -21,212 +8,216 @@ public class Slip10TestVectors
     private static readonly string _seed3 = "4b381541583be4423346c643850da4b320e46a87ae3d2a4e6da11eba819cd4acba45d239319ac14f863b8d5ab5a0d0c64d2e8a1e7d1457df2e5a3c51c73235be";
     private static readonly string _seed4 = "3ddd5602285899a946114506157c7997e5444528f3003f6134712147db19b678";
 
-    public static readonly TheoryData<Slip10TestVector> Secp256k1 = [
-        new Slip10TestVector(
+    // seed, derivationPath, chainCode, privateKey, publicKey
+    public static readonly TheoryData<string, string, string, string, string> Secp256k1 = new()
+    {
+        {
             _seed1,
             "m",
             "873dff81c02f525623fd1fe5167eac3a55a049de3d314bb42ee227ffed37d508",
             "e8f32e723decf4051aefac8e2c93c9c5b214313817cdb01a1494b917c8436b35",
             "0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'",
             "47fdacbd0f1097043b78c63c20c34ef4ed9a111d980047ad16282c7ae6236141",
             "edb2e14f9ee77d26dd93b4ecede8d16ed408ce149b6cd80b0715a2d911a0afea",
             "035a784662a4a20a65bf6aab9ae98a6c068a81c52e4b032c0fb5400c706cfccc56"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1",
             "2a7857631386ba23dacac34180dd1983734e444fdbf774041578e9b6adb37c19",
             "3c6cb8d0f6a264c91ea8b5030fadaa8e538b020f0a387421a12de9319dc93368",
             "03501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bedb3cd711c"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1/2'",
             "04466b9cc8e161e966409ca52986c584f07e9dc81f735db683c3ff6ec7b1503f",
             "cbce0d719ecf7431d88e6a89fa1483e02e35092af60c042b1df2ff59fa424dca",
             "0357bfe1e341d01c69fe5654309956cbea516822fba8a601743a012a7896ee8dc2"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1/2'/2",
             "cfb71883f01676f587d023cc53a35bc7f88f724b1f8c2892ac1275ac822a3edd",
             "0f479245fb19a38a1954c5c7c0ebab2f9bdfd96a17563ef28a6a4b1a2a764ef4",
             "02e8445082a72f29b75ca48748a914df60622a609cacfce8ed0e35804560741d29"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1/2'/2/1000000000",
             "c783e67b921d2beb8f6b389cc646d7263b4145701dadd2161548a8b078e65e9e",
             "471b76e389e528d6de6d816857e012c5455051cad6660850e58372a6c3e6e7c8",
             "022a471424da5e657499d1ff51cb43c47481a03b1e77f951fe64cec9f5a48f7011"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m",
             "60499f801b896d83179a4374aeb7822aaeaceaa0db1f85ee3e904c4defbd9689",
             "4b03d6fc340455b363f51020ad3ecca4f0850280cf436c70c727923f6db46c3e",
             "03cbcaa9c98c877a26977d00825c956a238e8dddfbd322cce4f74b0b5bd6ace4a7"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0",
             "f0909affaa7ee7abe5dd4e100598d4dc53cd709d5a5c2cac40e7412f232f7c9c",
             "abe74a98f6c7eabee0428f53798f0ab8aa1bd37873999041703c742f15ac7e1e",
             "02fc9e5af0ac8d9b3cecfe2a888e2117ba3d089d8585886c9c826b6b22a98d12ea"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0/2147483647'",
             "be17a268474a6bb9c61e1d720cf6215e2a88c5406c4aee7b38547f585c9a37d9",
             "877c779ad9687164e9c2f4f0f4ff0340814392330693ce95a58fe18fd52e6e93",
             "03c01e7425647bdefa82b12d9bad5e3e6865bee0502694b94ca58b666abc0a5c3b"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0/2147483647'/1",
             "f366f48f1ea9f2d1d3fe958c95ca84ea18e4c4ddb9366c336c927eb246fb38cb",
             "704addf544a06e5ee4bea37098463c23613da32020d604506da8c0518e1da4b7",
             "03a7d1d856deb74c508e05031f9895dab54626251b3806e16b4bd12e781a7df5b9"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0/2147483647'/1/2147483646'",
             "637807030d55d01f9a0cb3a7839515d796bd07706386a6eddf06cc29a65a0e29",
             "f1c7c871a54a804afe328b4c83a1c33b8e5ff48f5087273f04efa83b247d6a2d",
             "02d2b36900396c9282fa14628566582f206a5dd0bcc8d5e892611806cafb0301f0"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0/2147483647'/1/2147483646'/2",
             "9452b549be8cea3ecb7a84bec10dcfd94afe4d129ebfd3b3cb58eedf394ed271",
             "bb7d39bdb83ecf58f2fd82b6d918341cbef428661ef01ab97c28a4842125ac23",
             "024d902e1a2fc7a8755ab5b694c575fce742c48d9ff192e63df5193e4c7afe1f9c"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed3,
             "m",
             "01d28a3e53cffa419ec122c968b3259e16b65076495494d97cae10bbfec3c36f",
             "00ddb80b067e0d4993197fe10f2657a844a384589847602d56f0c629c81aae32",
             "03683af1ba5743bdfc798cf814efeeab2735ec52d95eced528e692b8e34c4e5669"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed3,
             "m/0'",
             "e5fea12a97b927fc9dc3d2cb0d1ea1cf50aa5a1fdc1f933e8906bb38df3377bd",
             "491f7a2eebc7b57028e0d3faa0acda02e75c33b03c48fb288c41e2ea44e1daef",
             "026557fdda1d5d43d79611f784780471f086d58e8126b8c40acb82272a7712e7f2"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed4,
             "m",
             "d0c8a1f6edf2500798c3e0b54f1b56e45f6d03e6076abd36e5e2f54101e44ce6",
             "12c0d59c7aa3a10973dbd3f478b65f2516627e3fe61e00c345be9a477ad2e215",
             "026f6fedc9240f61daa9c7144b682a430a3a1366576f840bf2d070101fcbc9a02d"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed4,
             "m/0'",
             "cdc0f06456a14876c898790e0b3b1a41c531170aec69da44ff7b7265bfe7743b",
             "00d948e9261e41362a688b916f297121ba6bfb2274a3575ac0e456551dfd7f7e",
             "039382d2b6003446792d2917f7ac4b3edf079a1a94dd4eb010dc25109dda680a9d"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed4,
             "m/0'/1'",
             "a48ee6674c5264a237703fd383bccd9fad4d9378ac98ab05e6e7029b06360c0d",
             "3a2086edd7d9df86c3487a5905a1712a9aa664bce8cc268141e07549eaa8661d",
             "032edaf9e591ee27f3c69c36221e3c54c38088ef34e93fbb9bb2d4d9b92364cbbd"
-        )
-    ];
+        },
+    };
 
-    public static readonly TheoryData<Slip10TestVector> ED25519 = [
-        new Slip10TestVector(
+    // seed, derivationPath, chainCode, privateKey, publicKey
+    public static readonly TheoryData<string, string, string, string, string> ED25519 = new()
+    {
+        {
             _seed1,
             "m",
             "90046a93de5380a72b5e45010748567d5ea02bbf6522f979e05c0d8d8ca9fffb",
             "2b4be7f19ee27bbf30c667b642d5f4aa69fd169872f8fc3059c08ebae2eb19e7",
             "a4b2856bfec510abab89753fac1ac0e1112364e7d250545963f135f2a33188ed"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'",
             "8b59aa11380b624e81507a27fedda59fea6d0b779a778918a2fd3590e16e9c69",
             "68e0fe46dfb67e368c75379acec591dad19df3cde26e63b93a8e704f1dade7a3",
             "8c8a13df77a28f3445213a0f432fde644acaa215fc72dcdf300d5efaa85d350c"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1'",
             "a320425f77d1b5c2505a6b1b27382b37368ee640e3557c315416801243552f14",
             "b1d0bad404bf35da785a64ca1ac54b2617211d2777696fbffaf208f746ae84f2",
             "1932a5270f335bed617d5b935c80aedb1a35bd9fc1e31acafd5372c30f5c1187"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1'/2'",
             "2e69929e00b5ab250f49c3fb1c12f252de4fed2c1db88387094a0f8c4c9ccd6c",
             "92a5b23c0b8a99e37d07df3fb9966917f5d06e02ddbd909c7e184371463e9fc9",
             "ae98736566d30ed0e9d2f4486a64bc95740d89c7db33f52121f8ea8f76ff0fc1"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1'/2'/2'",
             "8f6d87f93d750e0efccda017d662a1b31a266e4a6f5993b15f5c1f07f74dd5cc",
             "30d1dc7e5fc04c31219ab25a27ae00b50f6fd66622f6e9c913253d6511d1e662",
             "8abae2d66361c879b900d204ad2cc4984fa2aa344dd7ddc46007329ac76c429c"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed1,
             "m/0'/1'/2'/2'/1000000000'",
             "68789923a0cac2cd5a29172a475fe9e0fb14cd6adb5ad98a3fa70333e7afa230",
             "8f94d394a8e8fd6b1bc2f3f49f5c47e385281d5c17e65324b0f62483e37e8793",
             "3c24da049451555d51a7014a37337aa4e12d41e485abccfa46b47dfb2af54b7a"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m",
             "ef70a74db9c3a5af931b5fe73ed8e1a53464133654fd55e7a66f8570b8e33c3b",
             "171cb88b1b3c1db25add599712e36245d75bc65a1a5c9e18d76f9f2b1eab4012",
             "8fe9693f8fa62a4305a140b9764c5ee01e455963744fe18204b4fb948249308a"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0'",
             "0b78a3226f915c082bf118f83618a618ab6dec793752624cbeb622acb562862d",
             "1559eb2bbec5790b0c65d8693e4d0875b1747f4970ae8b650486ed7470845635",
             "86fab68dcb57aa196c77c5f264f215a112c22a912c10d123b0d03c3c28ef1037"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0'/2147483647'",
             "138f0b2551bcafeca6ff2aa88ba8ed0ed8de070841f0c4ef0165df8181eaad7f",
             "ea4f5bfe8694d8bb74b7b59404632fd5968b774ed545e810de9c32a4fb4192f4",
             "5ba3b9ac6e90e83effcd25ac4e58a1365a9e35a3d3ae5eb07b9e4d90bcf7506d"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0'/2147483647'/1'",
             "73bd9fff1cfbde33a1b846c27085f711c0fe2d66fd32e139d3ebc28e5a4a6b90",
             "3757c7577170179c7868353ada796c839135b3d30554bbb74a4b1e4a5a58505c",
             "2e66aa57069c86cc18249aecf5cb5a9cebbfd6fadeab056254763874a9352b45"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0'/2147483647'/1'/2147483646'",
             "0902fe8a29f9140480a00ef244bd183e8a13288e4412d8389d140aac1794825a",
             "5837736c89570de861ebc173b1086da4f505d4adb387c6a1b1342d5e4ac9ec72",
             "e33c0f7d81d843c572275f287498e8d408654fdf0d1e065b84e2e6f157aab09b"
-        ),
-        new Slip10TestVector(
+        },
+        {
             _seed2,
             "m/0'/2147483647'/1'/2147483646'/2'",
             "5d70af781f3a37b829f0d060924d5e960bdc02e85423494afc0b1a41bbe196d4",
             "551d333177df541ad876a60ea71f00447931c0a9da16f227c11ea080d7391b8d",
             "47150c75db263559a70d5778bf36abbab30fb061ad69f69ece61a72b0cfa4fc0"
-        )
-    ];
+        },
+    };
 }

@@ -50,6 +50,15 @@ public class Secp256k1Tests
         { "4646464646464646464646464646464646464646464646464646464646464646", "daf5a779ae972f972197303d7b574746c7ef83eadac0f2791ad23db92e4c8e53" },
     };
 
+    // zero, n, n + 1, 2^256 - 1
+    public static readonly TheoryData<string> OutOfRangePrivateKeys =
+    [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364142",
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    ];
+
     private static readonly Secp256k1 _curve = Secp256k1.Instance;
 
     [Fact]
@@ -191,6 +200,33 @@ public class Secp256k1Tests
     {
         byte[] privateKey = new byte[privateKeyLength];
         privateKey.AsSpan().Fill(1);
+
+        var compressed = Assert.Throws<ArgumentException>(() => _curve.MakeCompressedPublicKey(privateKey, new byte[_curve.CompressedPublicKeyLength]));
+        var uncompressed = Assert.Throws<ArgumentException>(() => _curve.MakeUncompressedPublicKey(privateKey, new byte[_curve.UncompressedPublicKeyLength]));
+
+        Assert.Equal("privateKey", compressed.ParamName);
+        Assert.Equal("privateKey", uncompressed.ParamName);
+    }
+
+    [Theory]
+    [MemberData(nameof(OutOfRangePrivateKeys))]
+    public void Sign_Should_ThrowArgumentException_OnOutOfRangePrivateKey(string privateKeyHex)
+    {
+        byte[] privateKey = Convert.FromHexString(privateKeyHex);
+        byte[] hash = new byte[_curve.MessageHashLength];
+
+        var nonRecoverable = Assert.Throws<ArgumentException>(() => _curve.Sign(privateKey, hash, new byte[_curve.NonRecoverableSignatureLength]));
+        var recoverable = Assert.Throws<ArgumentException>(() => _curve.SignRecoverable(privateKey, hash, new byte[_curve.RecoverableSignatureLength]));
+
+        Assert.Equal("privateKey", nonRecoverable.ParamName);
+        Assert.Equal("privateKey", recoverable.ParamName);
+    }
+
+    [Theory]
+    [MemberData(nameof(OutOfRangePrivateKeys))]
+    public void MakePublicKey_Should_ThrowArgumentException_OnOutOfRangePrivateKey(string privateKeyHex)
+    {
+        byte[] privateKey = Convert.FromHexString(privateKeyHex);
 
         var compressed = Assert.Throws<ArgumentException>(() => _curve.MakeCompressedPublicKey(privateKey, new byte[_curve.CompressedPublicKeyLength]));
         var uncompressed = Assert.Throws<ArgumentException>(() => _curve.MakeUncompressedPublicKey(privateKey, new byte[_curve.UncompressedPublicKeyLength]));

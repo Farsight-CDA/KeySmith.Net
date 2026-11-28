@@ -72,27 +72,54 @@ public abstract class WeierstrassCurve : ECCurve
     /// Creates a compressed public key using the private key on this curve and writes it to a given destination buffer.
     /// </summary>
     /// <param name="privateKey"></param>
-    /// <param name="destination"></param>
-    public abstract void MakeCompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination);
+    /// <param name="destination"><see cref="CompressedPublicKeyLength"/> byte destination.</param>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> is not a valid private key, or <paramref name="destination"/> has an invalid length.</exception>
+    public void MakeCompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
+    {
+        if(!IsValidPrivateKey(privateKey))
+        {
+            throw new ArgumentException($"Invalid private key, has to be {PrivateKeyLength} bytes and in the range [1, n)", nameof(privateKey));
+        }
+        if(destination.Length != CompressedPublicKeyLength)
+        {
+            throw new ArgumentException($"Invalid destination length, has to be {CompressedPublicKeyLength} bytes", nameof(destination));
+        }
+
+        MakeCompressedPublicKeyInner(privateKey, destination);
+    }
 
     /// <summary>
     /// Creates an uncompressed public key using the private key on this curve and writes it to a given destination buffer.
     /// </summary>
     /// <param name="privateKey"></param>
-    /// <param name="destination"></param>
-    public abstract void MakeUncompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination);
+    /// <param name="destination"><see cref="UncompressedPublicKeyLength"/> byte destination.</param>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> is not a valid private key, or <paramref name="destination"/> has an invalid length.</exception>
+    public void MakeUncompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
+    {
+        if(!IsValidPrivateKey(privateKey))
+        {
+            throw new ArgumentException($"Invalid private key, has to be {PrivateKeyLength} bytes and in the range [1, n)", nameof(privateKey));
+        }
+        if(destination.Length != UncompressedPublicKeyLength)
+        {
+            throw new ArgumentException($"Invalid destination length, has to be {UncompressedPublicKeyLength} bytes", nameof(destination));
+        }
+
+        MakeUncompressedPublicKeyInner(privateKey, destination);
+    }
 
     /// <summary>
     /// Signs a message hash using the given private key and writes the signature to the given destination.
     /// </summary>
     /// <param name="privateKey"></param>
     /// <param name="hash"><see cref="MessageHashLength"/> byte message hash.</param>
-    /// <param name="destination"></param>
+    /// <param name="destination"><see cref="NonRecoverableSignatureLength"/> byte destination.</param>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> is not a valid private key, or a buffer has an invalid length.</exception>
     public void Sign(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination)
     {
-        if(privateKey.Length != PrivateKeyLength)
+        if(!IsValidPrivateKey(privateKey))
         {
-            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
+            throw new ArgumentException($"Invalid private key, has to be {PrivateKeyLength} bytes and in the range [1, n)", nameof(privateKey));
         }
         if(hash.Length != MessageHashLength)
         {
@@ -111,12 +138,13 @@ public abstract class WeierstrassCurve : ECCurve
     /// </summary>
     /// <param name="privateKey"></param>
     /// <param name="hash"><see cref="MessageHashLength"/> byte message hash.</param>
-    /// <param name="destination"></param>
+    /// <param name="destination"><see cref="RecoverableSignatureLength"/> byte destination.</param>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> is not a valid private key, or a buffer has an invalid length.</exception>
     public void SignRecoverable(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination)
     {
-        if(privateKey.Length != PrivateKeyLength)
+        if(!IsValidPrivateKey(privateKey))
         {
-            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
+            throw new ArgumentException($"Invalid private key, has to be {PrivateKeyLength} bytes and in the range [1, n)", nameof(privateKey));
         }
         if(hash.Length != MessageHashLength)
         {
@@ -130,7 +158,28 @@ public abstract class WeierstrassCurve : ECCurve
         SignInner(privateKey, hash, destination, true);
     }
 
-    ///
+    /// <summary>
+    /// Creates a compressed public key. Called with an already validated private key and a destination of <see cref="CompressedPublicKeyLength"/> bytes.
+    /// </summary>
+    /// <param name="privateKey"></param>
+    /// <param name="destination"></param>
+    protected abstract void MakeCompressedPublicKeyInner(ReadOnlySpan<byte> privateKey, Span<byte> destination);
+
+    /// <summary>
+    /// Creates an uncompressed public key. Called with an already validated private key and a destination of <see cref="UncompressedPublicKeyLength"/> bytes.
+    /// </summary>
+    /// <param name="privateKey"></param>
+    /// <param name="destination"></param>
+    protected abstract void MakeUncompressedPublicKeyInner(ReadOnlySpan<byte> privateKey, Span<byte> destination);
+
+    /// <summary>
+    /// Signs a message hash. Called with an already validated private key, a <see cref="MessageHashLength"/> byte hash
+    /// and a destination of <see cref="RecoverableSignatureLength"/> or <see cref="NonRecoverableSignatureLength"/> bytes depending on <paramref name="recoverable"/>.
+    /// </summary>
+    /// <param name="privateKey"></param>
+    /// <param name="hash"></param>
+    /// <param name="destination"></param>
+    /// <param name="recoverable"></param>
     protected abstract void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination, bool recoverable);
 
     internal override void GetMasterKeyFromSeed(ReadOnlySpan<byte> seed, Span<byte> keyDestination, Span<byte> chainCodeDestination)
@@ -168,7 +217,7 @@ public abstract class WeierstrassCurve : ECCurve
         {
             if(index < Slip10.HARDENED_OFFSET)
             {
-                MakeCompressedPublicKey(currentKey, dataBuffer[..^4]);
+                MakeCompressedPublicKeyInner(currentKey, dataBuffer[..^4]);
             }
             else
             {

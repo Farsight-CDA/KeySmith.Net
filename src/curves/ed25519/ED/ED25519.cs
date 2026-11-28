@@ -30,17 +30,8 @@ public sealed class ED25519 : EdwardCurve
     }
 
     /// <inheritdoc />
-    public override void MakePublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
+    protected override void MakePublicKeyInner(ReadOnlySpan<byte> privateKey, Span<byte> destination)
     {
-        if(privateKey.Length != PrivateKeyLength)
-        {
-            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
-        }
-        if(destination.Length != PublicKeyLength)
-        {
-            throw new ArgumentException($"Invalid destination length, has to be {PublicKeyLength} bytes", nameof(destination));
-        }
-
         Span<byte> secretKey = stackalloc byte[LibSodium.ED25519_SECRET_KEY_BYTES];
 
         try

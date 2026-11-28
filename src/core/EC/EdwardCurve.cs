@@ -22,16 +22,30 @@ public abstract class EdwardCurve : ECCurve
     /// <summary>
     /// Creates a public key using the private key on this curve and writes it to a given destination buffer.
     /// </summary>
-    /// <param name="privateKey"></param>
-    /// <param name="destination"></param>
-    public abstract void MakePublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination);
+    /// <param name="privateKey"><see cref="ECCurve.PrivateKeyLength"/> byte private key.</param>
+    /// <param name="destination"><see cref="PublicKeyLength"/> byte destination.</param>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> or <paramref name="destination"/> has an invalid length.</exception>
+    public void MakePublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
+    {
+        if(privateKey.Length != PrivateKeyLength)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
+        }
+        if(destination.Length != PublicKeyLength)
+        {
+            throw new ArgumentException($"Invalid destination length, has to be {PublicKeyLength} bytes", nameof(destination));
+        }
+
+        MakePublicKeyInner(privateKey, destination);
+    }
 
     /// <summary>
     /// Signs data using the given private key and writes it to the given destination.
     /// </summary>
-    /// <param name="privateKey"></param>
+    /// <param name="privateKey"><see cref="ECCurve.PrivateKeyLength"/> byte private key.</param>
     /// <param name="data"></param>
-    /// <param name="destination"></param>
+    /// <param name="destination"><see cref="SignatureLength"/> byte destination.</param>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> or <paramref name="destination"/> has an invalid length.</exception>
     public void Sign(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination)
     {
         if(privateKey.Length != PrivateKeyLength)
@@ -46,7 +60,19 @@ public abstract class EdwardCurve : ECCurve
         SignInner(privateKey, data, destination);
     }
 
-    ///
+    /// <summary>
+    /// Creates a public key. Called with a private key of <see cref="ECCurve.PrivateKeyLength"/> bytes and a destination of <see cref="PublicKeyLength"/> bytes.
+    /// </summary>
+    /// <param name="privateKey"></param>
+    /// <param name="destination"></param>
+    protected abstract void MakePublicKeyInner(ReadOnlySpan<byte> privateKey, Span<byte> destination);
+
+    /// <summary>
+    /// Signs data. Called with a private key of <see cref="ECCurve.PrivateKeyLength"/> bytes and a destination of <see cref="SignatureLength"/> bytes.
+    /// </summary>
+    /// <param name="privateKey"></param>
+    /// <param name="data"></param>
+    /// <param name="destination"></param>
     protected abstract void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination);
 
     internal override void GetMasterKeyFromSeed(ReadOnlySpan<byte> seed, Span<byte> keyDestination, Span<byte> chainCodeDestination)

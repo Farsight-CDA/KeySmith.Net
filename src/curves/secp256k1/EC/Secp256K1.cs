@@ -47,34 +47,12 @@ public sealed class Secp256k1 : WeierstrassCurve
     private Secp256k1() { }
 
     /// <inheritdoc/>
-    public override void MakeCompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
-    {
-        if(privateKey.Length != PrivateKeyLength)
-        {
-            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
-        }
-        if(destination.Length != CompressedPublicKeyLength)
-        {
-            throw new ArgumentException($"Invalid destination length, has to be {CompressedPublicKeyLength} bytes", nameof(destination));
-        }
-
-        MakeSerializedPublicKey(privateKey, destination, Secp256k1Net.Secp256k1EcFlags.Compressed);
-    }
+    protected override void MakeCompressedPublicKeyInner(ReadOnlySpan<byte> privateKey, Span<byte> destination)
+        => MakeSerializedPublicKey(privateKey, destination, Secp256k1Net.Secp256k1EcFlags.Compressed);
 
     /// <inheritdoc/>
-    public override void MakeUncompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
-    {
-        if(privateKey.Length != PrivateKeyLength)
-        {
-            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
-        }
-        if(destination.Length != UncompressedPublicKeyLength)
-        {
-            throw new ArgumentException($"Invalid destination length, has to be {UncompressedPublicKeyLength} bytes", nameof(destination));
-        }
-
-        MakeSerializedPublicKey(privateKey, destination, Secp256k1Net.Secp256k1EcFlags.Uncompressed);
-    }
+    protected override void MakeUncompressedPublicKeyInner(ReadOnlySpan<byte> privateKey, Span<byte> destination)
+        => MakeSerializedPublicKey(privateKey, destination, Secp256k1Net.Secp256k1EcFlags.Uncompressed);
 
     private static void MakeSerializedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination, Secp256k1Net.Secp256k1EcFlags flags)
     {
@@ -97,42 +75,32 @@ public sealed class Secp256k1 : WeierstrassCurve
     {
         if(recoverable)
         {
-            if(destination.Length != RecoverableSignatureLength)
-            {
-                throw new ArgumentException($"Invalid destination length, has to be {RecoverableSignatureLength} bytes", nameof(destination));
-            }
-
             // UNSERIALIZED_SIGNATURE_SIZE (65) is the size of the internal recoverable signature struct
             Span<byte> signature = stackalloc byte[Secp256k1Native.UNSERIALIZED_SIGNATURE_SIZE];
 
             if(!_secp256k1.EcdsaSignRecoverable(signature, hash, privateKey))
             {
-                throw new NotSupportedException("Signing with secp256k1 failed");
+                throw new InvalidOperationException("Signing with secp256k1 failed");
             }
             if(!_secp256k1.EcdsaRecoverableSignatureSerializeCompact(destination[..^1], out int recoveryId, signature))
             {
-                throw new NotSupportedException("Serializing recoverable signature failed");
+                throw new InvalidOperationException("Serializing recoverable signature failed");
             }
 
             destination[^1] = (byte) recoveryId;
         }
         else
         {
-            if(destination.Length != NonRecoverableSignatureLength)
-            {
-                throw new ArgumentException($"Invalid destination length, has to be {NonRecoverableSignatureLength} bytes", nameof(destination));
-            }
-
             // UNSERIALIZED_SIGNATURE_LENGTH (64) is the size of the internal non-recoverable signature struct
             Span<byte> signature = stackalloc byte[Secp256k1Native.UNSERIALIZED_SIGNATURE_LENGTH];
 
             if(!_secp256k1.EcdsaSign(signature, hash, privateKey))
             {
-                throw new NotSupportedException("Signing with secp256k1 failed");
+                throw new InvalidOperationException("Signing with secp256k1 failed");
             }
             if(!_secp256k1.EcdsaSignatureSerializeCompact(destination, signature))
             {
-                throw new NotSupportedException("Serializing signature failed");
+                throw new InvalidOperationException("Serializing signature failed");
             }
         }
     }

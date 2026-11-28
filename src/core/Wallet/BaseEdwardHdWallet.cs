@@ -32,9 +32,15 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
     /// </summary>
     /// <param name="curve">Elliptic curve to use</param>
     /// <param name="privateKey">Raw private key, not a seed</param>
+    /// <exception cref="ArgumentNullException"><paramref name="curve"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="privateKey"/> is not <see cref="Keysmith.Net.EC.ECCurve.PrivateKeyLength"/> bytes long.</exception>
     protected BaseEdwardHdWallet(TCurve curve, ReadOnlySpan<byte> privateKey)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        if(privateKey.Length != curve.PrivateKeyLength)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {curve.PrivateKeyLength} bytes", nameof(privateKey));
+        }
         _curve = curve;
 
         _privateKey = GC.AllocateArray<byte>(privateKey.Length, pinned: true);
