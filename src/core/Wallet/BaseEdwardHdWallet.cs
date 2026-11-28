@@ -37,7 +37,9 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
         _curve = curve;
 
-        _privateKey = privateKey.ToArray();
+        _privateKey = GC.AllocateArray<byte>(privateKey.Length, pinned: true);
+        privateKey.CopyTo(_privateKey);
+
         try
         {
             _publicKey = new byte[_curve.PublicKeyLength];
@@ -60,7 +62,7 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
         _curve = curve;
 
         Span<byte> buffer = stackalloc byte[32];
-        _privateKey = new byte[32];
+        _privateKey = GC.AllocateArray<byte>(32, pinned: true);
         try
         {
             if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
@@ -91,7 +93,7 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
 
         Span<byte> seed = stackalloc byte[64];
         Span<byte> buffer = stackalloc byte[32];
-        _privateKey = new byte[32];
+        _privateKey = GC.AllocateArray<byte>(32, pinned: true);
         try
         {
             if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
