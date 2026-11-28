@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using Keysmith.Net.BIP;
 using Keysmith.Net.EC;
 using Keysmith.Net.ED;

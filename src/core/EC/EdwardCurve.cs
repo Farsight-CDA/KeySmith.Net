@@ -1,8 +1,9 @@
-﻿using Keysmith.Net.SLIP;
+using Keysmith.Net.SLIP;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
 namespace Keysmith.Net.EC;
+
 /// <summary>
 /// Represents an edwards curve.
 /// </summary>
@@ -61,7 +62,7 @@ public abstract class EdwardCurve : ECCurve
     {
         Span<byte> dataBuffer = stackalloc byte[37];
 
-        if(index < Slip10.HardenedOffset)
+        if(index < Slip10.HARDENED_OFFSET)
         {
             throw new NotSupportedException("Edwards curves do not support derivation paths with un-hardened elements");
         }

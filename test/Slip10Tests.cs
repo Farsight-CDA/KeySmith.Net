@@ -1,8 +1,9 @@
-﻿using Keysmith.Net.EC;
+using Keysmith.Net.EC;
 using Keysmith.Net.ED;
 using Keysmith.Net.SLIP;
 
 namespace Keysmith.Net.Tests;
+
 public class Slip10Tests
 {
     [Theory]

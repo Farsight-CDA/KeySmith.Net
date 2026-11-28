@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -32,7 +32,7 @@ public static class BIP39
     /// <returns></returns>
     public static bool TryMnemonicToSeed(Span<byte> destination, string mnemonic, string passphrase = "")
     {
-        if(destination.Length != 64 || string.IsNullOrEmpty(mnemonic) || passphrase is null)
+        if(destination.Length != 64 || String.IsNullOrEmpty(mnemonic) || passphrase is null)
         {
             return false;
         }

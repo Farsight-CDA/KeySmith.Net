@@ -1,7 +1,8 @@
-﻿using Keysmith.Net.BIP;
+using Keysmith.Net.BIP;
 using Keysmith.Net.EC;
 
 namespace Keysmith.Net.SLIP;
+
 /// <summary>
 /// Implementation of SLIP10 following this spec
 /// <see href="https://github.com/satoshilabs/slips/blob/master/slip-0010.md"/>
@@ -11,10 +12,10 @@ public static class Slip10
     /// <summary>
     /// Offset above which elements in a derivation path are considered hardened.
     /// </summary>
-    public const uint HardenedOffset = 2147483648u;
+    public const uint HARDENED_OFFSET = 2147483648u;
 
     /// <summary>
-    /// Derives the master private key based on a seed. 
+    /// Derives the master private key based on a seed.
     /// Implements <see href="https://github.com/satoshilabs/slips/blob/master/slip-0010.md#master-key-generation"/>.
     /// </summary>
     /// <param name="curve">Elliptic Curve to use</param>
@@ -31,7 +32,7 @@ public static class Slip10
     }
 
     /// <summary>
-    /// Derives the master private key based on a seed and writes it to a provided buffer. 
+    /// Derives the master private key based on a seed and writes it to a provided buffer.
     /// Implements <see href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki#master-key-generation"/>.
     /// </summary>
     /// <param name="curve">Elliptic Curve to use</param>

@@ -1,8 +1,9 @@
-﻿using Keysmith.Net.BIP;
+using Keysmith.Net.BIP;
 using Keysmith.Net.EC;
 using Keysmith.Net.SLIP;
 
 namespace Keysmith.Net.Wallet;
+
 /// <summary>
 /// Base class containing blockchain agnostic standards to be inherited by chain specific wallets.
 /// </summary>

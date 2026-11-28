@@ -1,4 +1,5 @@
-﻿namespace Keysmith.Net.Tests;
+namespace Keysmith.Net.Tests;
+
 public record Slip10TestVector(byte[] Seed, string DerivationPath, byte[] ChainCode, byte[] PrivateKey, byte[] PublicKey)
 {
     public Slip10TestVector(string seed, string derivationPath, string chainCode, string privateKey, string publicKey)

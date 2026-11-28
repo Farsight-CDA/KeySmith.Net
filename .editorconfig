@@ -12,6 +12,7 @@ end_of_line = crlf
 # C# files
 [*.cs]
 dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1707.severity = none
 
 #### Core EditorConfig Options ####
 

@@ -1,9 +1,10 @@
-﻿using Keysmith.Net.SLIP;
+using Keysmith.Net.SLIP;
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Security.Cryptography;
 
 namespace Keysmith.Net.EC;
+
 /// <summary>
 /// Represents an elliptic curve.
 /// </summary>
@@ -149,7 +150,7 @@ public abstract class WeierstrassCurve : ECCurve
     {
         Span<byte> dataBuffer = stackalloc byte[37];
 
-        if(index < Slip10.HardenedOffset)
+        if(index < Slip10.HARDENED_OFFSET)
         {
             MakeCompressedPublicKey(currentKey, dataBuffer[..^4]);
         }

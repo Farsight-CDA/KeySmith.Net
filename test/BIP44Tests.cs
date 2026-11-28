@@ -6,12 +6,12 @@ namespace Keysmith.Net.Tests;
 public class BIP44Tests
 {
     [Theory]
-    [InlineData("m/44'/60'/0'/0/0", new uint[] { 44 + Slip10.HardenedOffset, 60 + Slip10.HardenedOffset, 0 + Slip10.HardenedOffset, 0, 0 })]
-    [InlineData("m/44'/0'/0'/0/0", new uint[] { 44 + Slip10.HardenedOffset, 0 + Slip10.HardenedOffset, 0 + Slip10.HardenedOffset, 0, 0 })]
-    [InlineData("m/44'/1'/0'/0/0", new uint[] { 44 + Slip10.HardenedOffset, 1 + Slip10.HardenedOffset, 0 + Slip10.HardenedOffset, 0, 0 })]
-    [InlineData("m/44'/501'/0'/0'", new uint[] { 44 + Slip10.HardenedOffset, 501 + Slip10.HardenedOffset, 0 + Slip10.HardenedOffset, 0 + Slip10.HardenedOffset })]
+    [InlineData("m/44'/60'/0'/0/0", new uint[] { 44 + Slip10.HARDENED_OFFSET, 60 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0, 0 })]
+    [InlineData("m/44'/0'/0'/0/0", new uint[] { 44 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0, 0 })]
+    [InlineData("m/44'/1'/0'/0/0", new uint[] { 44 + Slip10.HARDENED_OFFSET, 1 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0, 0 })]
+    [InlineData("m/44'/501'/0'/0'", new uint[] { 44 + Slip10.HARDENED_OFFSET, 501 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET })]
     [InlineData("m/0/1/2/3/4", new uint[] { 0, 1, 2, 3, 4 })]
-    [InlineData("m/0h/1h/2h", new uint[] { 0 + Slip10.HardenedOffset, 1 + Slip10.HardenedOffset, 2 + Slip10.HardenedOffset })]
+    [InlineData("m/0h/1h/2h", new uint[] { 0 + Slip10.HARDENED_OFFSET, 1 + Slip10.HARDENED_OFFSET, 2 + Slip10.HARDENED_OFFSET })]
     [InlineData("m", new uint[] { })]
     public void Parse_Path_Should_Return_Correct_Indexes(string path, uint[] expected)
     {
@@ -25,7 +25,7 @@ public class BIP44Tests
     [InlineData("m/")]
     [InlineData("m//")]
     [InlineData("m/invalid")]
-    [InlineData("m/2147483648")] // Exceeds uint.MaxValue / 2 (HardenedOffset)
+    [InlineData("m/2147483648")] // Exceeds uint.MaxValue / 2 (HARDENED_OFFSET)
     public void Parse_Path_Should_Throw_On_Invalid_Path(string path)
         => Assert.Throws<ArgumentException>(() => BIP44.Parse(path));
 

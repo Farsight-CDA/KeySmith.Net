@@ -1,7 +1,8 @@
-﻿using Keysmith.Net.EC;
+using Keysmith.Net.EC;
 using NSec.Cryptography;
 
 namespace Keysmith.Net.ED;
+
 /// <summary>
 /// <see href="https://neuromancer.sk/std/other/Ed25519" />
 /// </summary>

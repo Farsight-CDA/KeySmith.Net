@@ -1,4 +1,5 @@
-﻿namespace Keysmith.Net.EC;
+namespace Keysmith.Net.EC;
+
 /// <summary>
 /// Represents a curve that is supported by the Slip10 standard.
 /// </summary>

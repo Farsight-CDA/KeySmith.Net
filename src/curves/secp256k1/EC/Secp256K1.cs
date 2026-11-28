@@ -1,7 +1,8 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace Keysmith.Net.EC;
+
 /// <summary>
 /// <see href="https://neuromancer.sk/std/secg/secp256k1" />
 /// </summary>
