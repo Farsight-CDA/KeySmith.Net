@@ -15,4 +15,14 @@ public class BIP39Tests
             Convert.ToHexString(seed)
         );
     }
+
+    [Fact]
+    public void Should_Reject_Empty_Mnemonic()
+        => Assert.Throws<ArgumentException>("mnemonic", static () => BIP39.MnemonicToSeed(""));
+
+    [Theory]
+    [InlineData(null, "", "mnemonic")]
+    [InlineData(MNEMONIC, null, "passphrase")]
+    public void Should_Reject_Null_Argument(string? mnemonic, string? passphrase, string parameterName)
+        => Assert.Throws<ArgumentNullException>(parameterName, () => BIP39.MnemonicToSeed(mnemonic!, passphrase!));
 }

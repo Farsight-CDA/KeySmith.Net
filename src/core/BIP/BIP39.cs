@@ -15,11 +15,16 @@ public static class BIP39
     /// </summary>
     /// <param name="mnemonic">mnemonic words</param>
     /// <param name="passphrase">optional passphrase</param>
-    /// <returns></returns>
+    /// <returns>The 64-byte seed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="mnemonic"/> or <paramref name="passphrase"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="mnemonic"/> is empty.</exception>
     public static byte[] MnemonicToSeed(string mnemonic, string passphrase = "")
     {
+        ArgumentException.ThrowIfNullOrEmpty(mnemonic);
+        ArgumentNullException.ThrowIfNull(passphrase);
+
         byte[] buffer = new byte[64];
-        _ = TryMnemonicToSeed(buffer, mnemonic, passphrase);
+        DeriveSeed(buffer, mnemonic, passphrase);
         return buffer;
     }
 
@@ -37,6 +42,12 @@ public static class BIP39
             return false;
         }
 
+        DeriveSeed(destination, mnemonic, passphrase);
+        return true;
+    }
+
+    private static void DeriveSeed(Span<byte> destination, string mnemonic, string passphrase)
+    {
         string normalizedMnemonic = mnemonic.Normalize(NormalizationForm.FormKD);
         string normalizedSaltedPassword = $"mnemonic{passphrase.Normalize(NormalizationForm.FormKD)}";
 
@@ -59,7 +70,6 @@ public static class BIP39
             _ = Encoding.UTF8.GetBytes(normalizedSaltedPassword, saltBuffer);
 
             Rfc2898DeriveBytes.Pbkdf2(passwordBuffer, saltBuffer, destination, 2048, HashAlgorithmName.SHA512);
-            return true;
         }
         finally
         {
