@@ -59,6 +59,7 @@ public class Secp256k1Tests
         Assert.Equal(65, _curve.UncompressedPublicKeyLength);
         Assert.Equal(64, _curve.NonRecoverableSignatureLength);
         Assert.Equal(65, _curve.RecoverableSignatureLength);
+        Assert.Equal(32, _curve.MessageHashLength);
     }
 
     [Theory]
@@ -143,6 +144,59 @@ public class Secp256k1Tests
         _ = Assert.Throws<ArgumentException>(() => _curve.Verify(new byte[64], hash, signature));
         _ = Assert.Throws<ArgumentException>(() => _curve.Verify(new byte[33], new byte[31], signature));
         _ = Assert.Throws<ArgumentException>(() => _curve.Verify(new byte[33], hash, new byte[65]));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    [InlineData(33)]
+    [InlineData(64)]
+    [InlineData(100)]
+    public void Sign_Should_Throw_OnInvalidHashLength(int hashLength)
+    {
+        byte[] privateKey = Convert.FromHexString("4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318");
+        byte[] hash = new byte[hashLength];
+
+        var nonRecoverable = Assert.Throws<ArgumentException>(() => _curve.Sign(privateKey, hash, new byte[_curve.NonRecoverableSignatureLength]));
+        var recoverable = Assert.Throws<ArgumentException>(() => _curve.SignRecoverable(privateKey, hash, new byte[_curve.RecoverableSignatureLength]));
+
+        Assert.Equal("hash", nonRecoverable.ParamName);
+        Assert.Equal("hash", recoverable.ParamName);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    [InlineData(33)]
+    [InlineData(64)]
+    public void Sign_Should_Throw_OnInvalidPrivateKeyLength(int privateKeyLength)
+    {
+        byte[] privateKey = new byte[privateKeyLength];
+        privateKey.AsSpan().Fill(1);
+        byte[] hash = new byte[_curve.MessageHashLength];
+
+        var nonRecoverable = Assert.Throws<ArgumentException>(() => _curve.Sign(privateKey, hash, new byte[_curve.NonRecoverableSignatureLength]));
+        var recoverable = Assert.Throws<ArgumentException>(() => _curve.SignRecoverable(privateKey, hash, new byte[_curve.RecoverableSignatureLength]));
+
+        Assert.Equal("privateKey", nonRecoverable.ParamName);
+        Assert.Equal("privateKey", recoverable.ParamName);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    [InlineData(33)]
+    [InlineData(64)]
+    public void MakePublicKey_Should_Throw_OnInvalidPrivateKeyLength(int privateKeyLength)
+    {
+        byte[] privateKey = new byte[privateKeyLength];
+        privateKey.AsSpan().Fill(1);
+
+        var compressed = Assert.Throws<ArgumentException>(() => _curve.MakeCompressedPublicKey(privateKey, new byte[_curve.CompressedPublicKeyLength]));
+        var uncompressed = Assert.Throws<ArgumentException>(() => _curve.MakeUncompressedPublicKey(privateKey, new byte[_curve.UncompressedPublicKeyLength]));
+
+        Assert.Equal("privateKey", compressed.ParamName);
+        Assert.Equal("privateKey", uncompressed.ParamName);
     }
 
     private static (byte[] Compressed, byte[] Uncompressed) MakePublicKeys(byte[] privateKey)

@@ -34,6 +34,8 @@ public sealed class Secp256k1 : WeierstrassCurve
     public override int NonRecoverableSignatureLength => Secp256k1Native.SERIALIZED_SIGNATURE_SIZE;
     /// <inheritdoc/>
     public override int RecoverableSignatureLength => Secp256k1Native.SERIALIZED_SIGNATURE_SIZE + 1;
+    /// <inheritdoc/>
+    public override int MessageHashLength => Secp256k1Native.HASH_LENGTH;
 
     /// <inheritdoc/>
     public override BigInteger N => _n;
@@ -47,6 +49,10 @@ public sealed class Secp256k1 : WeierstrassCurve
     /// <inheritdoc/>
     public override void MakeCompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
     {
+        if(privateKey.Length != NBytes.Length)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+        }
         if(destination.Length != CompressedPublicKeyLength)
         {
             throw new ArgumentException($"Invalid destination length, has to be {CompressedPublicKeyLength} bytes", nameof(destination));
@@ -58,6 +64,10 @@ public sealed class Secp256k1 : WeierstrassCurve
     /// <inheritdoc/>
     public override void MakeUncompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
     {
+        if(privateKey.Length != NBytes.Length)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+        }
         if(destination.Length != UncompressedPublicKeyLength)
         {
             throw new ArgumentException($"Invalid destination length, has to be {UncompressedPublicKeyLength} bytes", nameof(destination));
@@ -83,7 +93,7 @@ public sealed class Secp256k1 : WeierstrassCurve
     }
 
     /// <inheritdoc/>
-    protected override void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination, bool recoverable)
+    protected override void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination, bool recoverable)
     {
         if(recoverable)
         {
@@ -95,7 +105,7 @@ public sealed class Secp256k1 : WeierstrassCurve
             // UNSERIALIZED_SIGNATURE_SIZE (65) is the size of the internal recoverable signature struct
             Span<byte> signature = stackalloc byte[Secp256k1Native.UNSERIALIZED_SIGNATURE_SIZE];
 
-            if(!_secp256k1.EcdsaSignRecoverable(signature, data, privateKey))
+            if(!_secp256k1.EcdsaSignRecoverable(signature, hash, privateKey))
             {
                 throw new NotSupportedException("Signing with secp256k1 failed");
             }
@@ -116,7 +126,7 @@ public sealed class Secp256k1 : WeierstrassCurve
             // UNSERIALIZED_SIGNATURE_LENGTH (64) is the size of the internal non-recoverable signature struct
             Span<byte> signature = stackalloc byte[Secp256k1Native.UNSERIALIZED_SIGNATURE_LENGTH];
 
-            if(!_secp256k1.EcdsaSign(signature, data, privateKey))
+            if(!_secp256k1.EcdsaSign(signature, hash, privateKey))
             {
                 throw new NotSupportedException("Signing with secp256k1 failed");
             }
@@ -142,9 +152,9 @@ public sealed class Secp256k1 : WeierstrassCurve
         {
             throw new ArgumentException($"Invalid public key length, has to be {CompressedPublicKeyLength} or {UncompressedPublicKeyLength} bytes", nameof(publicKey));
         }
-        if(data.Length != Secp256k1Native.HASH_LENGTH)
+        if(data.Length != MessageHashLength)
         {
-            throw new ArgumentException($"Invalid data length, has to be a {Secp256k1Native.HASH_LENGTH} byte hash", nameof(data));
+            throw new ArgumentException($"Invalid data length, has to be a {MessageHashLength} byte hash", nameof(data));
         }
         if(signature.Length != NonRecoverableSignatureLength)
         {

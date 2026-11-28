@@ -31,6 +31,11 @@ public abstract class WeierstrassCurve : ECCurve
     public abstract int RecoverableSignatureLength { get; }
 
     /// <summary>
+    /// Gets the number of bytes that makes up a message hash on this curve.
+    /// </summary>
+    public abstract int MessageHashLength { get; }
+
+    /// <summary>
     /// The N parameter of the ECCurve.
     /// </summary>
     public abstract BigInteger N { get; }
@@ -76,39 +81,55 @@ public abstract class WeierstrassCurve : ECCurve
     public abstract void MakeUncompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination);
 
     /// <summary>
-    /// Signs data using the given private key and writes it to the given destination.
+    /// Signs a message hash using the given private key and writes the signature to the given destination.
     /// </summary>
     /// <param name="privateKey"></param>
-    /// <param name="data"></param>
+    /// <param name="hash"><see cref="MessageHashLength"/> byte message hash.</param>
     /// <param name="destination"></param>
-    public void Sign(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination)
+    public void Sign(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination)
     {
+        if(privateKey.Length != NBytes.Length)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+        }
+        if(hash.Length != MessageHashLength)
+        {
+            throw new ArgumentException($"Invalid hash length, has to be {MessageHashLength} bytes", nameof(hash));
+        }
         if(destination.Length != NonRecoverableSignatureLength)
         {
             throw new ArgumentException($"Invalid destination length, has to be {NonRecoverableSignatureLength} bytes", nameof(destination));
         }
 
-        SignInner(privateKey, data, destination, false);
+        SignInner(privateKey, hash, destination, false);
     }
 
     /// <summary>
-    /// Signs data using the given private key and writes it to the given destination.
+    /// Signs a message hash using the given private key and writes the recoverable signature to the given destination.
     /// </summary>
     /// <param name="privateKey"></param>
-    /// <param name="data"></param>
+    /// <param name="hash"><see cref="MessageHashLength"/> byte message hash.</param>
     /// <param name="destination"></param>
-    public void SignRecoverable(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination)
+    public void SignRecoverable(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination)
     {
+        if(privateKey.Length != NBytes.Length)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+        }
+        if(hash.Length != MessageHashLength)
+        {
+            throw new ArgumentException($"Invalid hash length, has to be {MessageHashLength} bytes", nameof(hash));
+        }
         if(destination.Length != RecoverableSignatureLength)
         {
             throw new ArgumentException($"Invalid destination length, has to be {RecoverableSignatureLength} bytes", nameof(destination));
         }
 
-        SignInner(privateKey, data, destination, true);
+        SignInner(privateKey, hash, destination, true);
     }
 
     ///
-    protected abstract void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination, bool recoverable);
+    protected abstract void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination, bool recoverable);
 
     internal override void GetMasterKeyFromSeed(ReadOnlySpan<byte> seed, Span<byte> keyDestination, Span<byte> chainCodeDestination)
     {

@@ -160,40 +160,40 @@ public abstract class BaseWeierstrassHdWallet<TCurve> : IDisposable
     }
 
     /// <summary>
-    /// Signs the given message and returns the signature as an array.
+    /// Signs the given message hash and returns the signature as an array.
     /// </summary>
-    /// <param name="data"></param>
+    /// <param name="hash"><see cref="WeierstrassCurve.MessageHashLength"/> byte message hash.</param>
     /// <returns></returns>
-    public byte[] Sign(ReadOnlySpan<byte> data)
+    public byte[] Sign(ReadOnlySpan<byte> hash)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
         byte[] signature = new byte[_curve.NonRecoverableSignatureLength];
-        _curve.Sign(_privateKey, data, signature);
+        _curve.Sign(_privateKey, hash, signature);
         return signature;
     }
 
     /// <summary>
-    /// Signs the given message and returns the signature as an array.
+    /// Signs the given message hash and returns the recoverable signature as an array.
     /// </summary>
-    /// <param name="data"></param>
+    /// <param name="hash"><see cref="WeierstrassCurve.MessageHashLength"/> byte message hash.</param>
     /// <returns></returns>
-    public byte[] SignRecoverable(ReadOnlySpan<byte> data)
+    public byte[] SignRecoverable(ReadOnlySpan<byte> hash)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
         byte[] signature = new byte[_curve.RecoverableSignatureLength];
-        _curve.SignRecoverable(_privateKey, data, signature);
+        _curve.SignRecoverable(_privateKey, hash, signature);
         return signature;
     }
 
     /// <summary>
-    /// Signs the given message and writes it to a given destination span.
+    /// Signs the given message hash and writes the signature to a given destination span.
     /// </summary>
-    /// <param name="data"></param>
+    /// <param name="hash"><see cref="WeierstrassCurve.MessageHashLength"/> byte message hash.</param>
     /// <param name="destination"></param>
-    /// <returns></returns>
-    public bool TrySign(ReadOnlySpan<byte> data, Span<byte> destination)
+    /// <returns><see langword="false"/> if the destination has an invalid length.</returns>
+    public bool TrySign(ReadOnlySpan<byte> hash, Span<byte> destination)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -202,17 +202,17 @@ public abstract class BaseWeierstrassHdWallet<TCurve> : IDisposable
             return false;
         }
 
-        _curve.Sign(_privateKey, data, destination);
+        _curve.Sign(_privateKey, hash, destination);
         return true;
     }
 
     /// <summary>
-    /// Signs the given message and writes it to a given destination span.
+    /// Signs the given message hash and writes the recoverable signature to a given destination span.
     /// </summary>
-    /// <param name="data"></param>
+    /// <param name="hash"><see cref="WeierstrassCurve.MessageHashLength"/> byte message hash.</param>
     /// <param name="destination"></param>
-    /// <returns></returns>
-    public bool TrySignRecoverable(ReadOnlySpan<byte> data, Span<byte> destination)
+    /// <returns><see langword="false"/> if the destination has an invalid length.</returns>
+    public bool TrySignRecoverable(ReadOnlySpan<byte> hash, Span<byte> destination)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -221,7 +221,7 @@ public abstract class BaseWeierstrassHdWallet<TCurve> : IDisposable
             return false;
         }
 
-        _curve.SignRecoverable(_privateKey, data, destination);
+        _curve.SignRecoverable(_privateKey, hash, destination);
         return true;
     }
 
