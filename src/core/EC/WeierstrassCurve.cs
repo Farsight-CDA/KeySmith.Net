@@ -55,28 +55,10 @@ public abstract class WeierstrassCurve : ECCurve
     /// <returns></returns>
     public bool IsValidPrivateKey(ReadOnlySpan<byte> key)
     {
-        if(key.Length != NBytes.Length)
-        {
-            return false;
-        }
-        if(key.IndexOfAnyExcept((byte) 0) == -1)
-        {
-            return false;
-        }
-
-        for(int i = 0; i < key.Length; i++)
-        {
-            if(NBytes[i] > key[i])
-            {
-                return true;
-            }
-            else if(key[i] > NBytes[i])
-            {
-                return false;
-            }
-        }
-
-        return false;
+        var n = NBytes;
+        return key.Length == n.Length
+            && key.IndexOfAnyExcept((byte) 0) != -1
+            && key.SequenceCompareTo(n) < 0;
     }
 
     /// <summary>
