@@ -47,10 +47,10 @@ public static class BIP39
         byte[]? rentedSaltBuffer = null;
 
         var passwordBuffer = passwordSize > 1024
-            ? (rentedPasswordBuffer = ArrayPool<byte>.Shared.Rent(passwordSize)).AsSpan(passwordSize)
+            ? (rentedPasswordBuffer = ArrayPool<byte>.Shared.Rent(passwordSize)).AsSpan(0, passwordSize)
             : stackalloc byte[passwordSize];
         var saltBuffer = saltBufferSize > 1024
-            ? (rentedSaltBuffer = ArrayPool<byte>.Shared.Rent(saltBufferSize)).AsSpan(passwordSize)
+            ? (rentedSaltBuffer = ArrayPool<byte>.Shared.Rent(saltBufferSize)).AsSpan(0, saltBufferSize)
             : stackalloc byte[saltBufferSize];
 
         try
@@ -63,13 +63,16 @@ public static class BIP39
         }
         finally
         {
+            CryptographicOperations.ZeroMemory(passwordBuffer);
+            CryptographicOperations.ZeroMemory(saltBuffer);
+
             if(rentedPasswordBuffer is not null)
             {
-                ArrayPool<byte>.Shared.Return(rentedPasswordBuffer);
+                ArrayPool<byte>.Shared.Return(rentedPasswordBuffer, clearArray: true);
             }
             if(rentedSaltBuffer is not null)
             {
-                ArrayPool<byte>.Shared.Return(rentedSaltBuffer);
+                ArrayPool<byte>.Shared.Return(rentedSaltBuffer, clearArray: true);
             }
         }
     }
