@@ -9,6 +9,9 @@ namespace Keysmith.Net.SLIP;
 /// </summary>
 public static class Slip10
 {
+    // SLIP-10 uses the right half of the HMAC-SHA512 digest as the chain code.
+    private const int CHAIN_CODE_LENGTH = 32;
+
     /// <summary>
     /// Offset above which elements in a derivation path are considered hardened.
     /// </summary>
@@ -54,8 +57,8 @@ public static class Slip10
             throw new ArgumentException($"Invalid seed length, has to be between {MIN_SEED_LENGTH} and {MAX_SEED_LENGTH} bytes", nameof(seed));
         }
 
-        byte[] key = new byte[32];
-        byte[] chainCode = new byte[32];
+        byte[] key = new byte[curve.PrivateKeyLength];
+        byte[] chainCode = new byte[CHAIN_CODE_LENGTH];
         curve.GetMasterKeyFromSeed(seed, key, chainCode);
         return (key, chainCode);
     }
@@ -75,7 +78,9 @@ public static class Slip10
         {
             return false;
         }
-        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32 || keyDestination.Overlaps(chainCodeDestination))
+        if(keyDestination.Length != curve.PrivateKeyLength
+            || chainCodeDestination.Length != CHAIN_CODE_LENGTH
+            || keyDestination.Overlaps(chainCodeDestination))
         {
             return false;
         }
@@ -95,7 +100,7 @@ public static class Slip10
     /// <exception cref="ArgumentNullException">The curve is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="seed"/> is not between <see cref="MIN_SEED_LENGTH"/> and <see cref="MAX_SEED_LENGTH"/> bytes long, or <paramref name="path"/> is not a valid derivation path.</exception>
     /// <exception cref="NotSupportedException">The curve does not support the path.</exception>
-    public static (byte[], byte[]) DerivePath(ECCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<char> path)
+    public static (byte[] Key, byte[] ChainCode) DerivePath(ECCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<char> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
         if(!IsValidSeedLength(seed))
@@ -103,8 +108,8 @@ public static class Slip10
             throw new ArgumentException($"Invalid seed length, has to be between {MIN_SEED_LENGTH} and {MAX_SEED_LENGTH} bytes", nameof(seed));
         }
 
-        byte[] keyBuffer = new byte[32];
-        byte[] chainCodeBuffer = new byte[32];
+        byte[] keyBuffer = new byte[curve.PrivateKeyLength];
+        byte[] chainCodeBuffer = new byte[CHAIN_CODE_LENGTH];
 
         int pathLength = BIP44.GetPathLength(path);
         var pathIndexes = pathLength > MAX_STACKALLOC_PATH_LENGTH
@@ -126,15 +131,21 @@ public static class Slip10
     /// <param name="chainCodeDestination">Span to write the chain code to</param>
     /// <param name="path">BIP44 spec derivation path</param>
     /// <returns></returns>
-    public static bool TryDerivePath(ECCurve curve, ReadOnlySpan<byte> seed,
-        Span<byte> keyDestination, Span<byte> chainCodeDestination,
-        ReadOnlySpan<char> path)
+    public static bool TryDerivePath(
+        ECCurve curve,
+        ReadOnlySpan<byte> seed,
+        Span<byte> keyDestination,
+        Span<byte> chainCodeDestination,
+        ReadOnlySpan<char> path
+    )
     {
         if(curve is null || !IsValidSeedLength(seed))
         {
             return false;
         }
-        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32 || keyDestination.Overlaps(chainCodeDestination))
+        if(keyDestination.Length != curve.PrivateKeyLength
+            || chainCodeDestination.Length != CHAIN_CODE_LENGTH
+            || keyDestination.Overlaps(chainCodeDestination))
         {
             return false;
         }
