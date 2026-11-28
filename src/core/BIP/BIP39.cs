@@ -17,14 +17,14 @@ public static class BIP39
     /// <param name="passphrase">optional passphrase</param>
     /// <returns>The 64-byte seed.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="mnemonic"/> or <paramref name="passphrase"/> is null.</exception>
-    /// <exception cref="ArgumentException"><paramref name="mnemonic"/> is empty.</exception>
+    /// <exception cref="ArgumentException"><paramref name="mnemonic"/> is empty, or either input contains invalid Unicode text.</exception>
     public static byte[] MnemonicToSeed(string mnemonic, string passphrase = "")
     {
         ArgumentException.ThrowIfNullOrEmpty(mnemonic);
         ArgumentNullException.ThrowIfNull(passphrase);
 
         byte[] buffer = new byte[64];
-        DeriveSeed(buffer, mnemonic, passphrase);
+        DeriveSeed(buffer, mnemonic.Normalize(NormalizationForm.FormKD), passphrase.Normalize(NormalizationForm.FormKD));
         return buffer;
     }
 
@@ -34,7 +34,7 @@ public static class BIP39
     /// <param name="destination">Span to write the seed to</param>
     /// <param name="mnemonic">Mnemonic words</param>
     /// <param name="passphrase">Optional passphrase</param>
-    /// <returns></returns>
+    /// <returns><see langword="true"/> if the seed was written; otherwise, <see langword="false"/>.</returns>
     public static bool TryMnemonicToSeed(Span<byte> destination, string mnemonic, string passphrase = "")
     {
         if(destination.Length != 64 || String.IsNullOrEmpty(mnemonic) || passphrase is null)
@@ -42,14 +42,25 @@ public static class BIP39
             return false;
         }
 
-        DeriveSeed(destination, mnemonic, passphrase);
+        string normalizedMnemonic;
+        string normalizedPassphrase;
+        try
+        {
+            normalizedMnemonic = mnemonic.Normalize(NormalizationForm.FormKD);
+            normalizedPassphrase = passphrase.Normalize(NormalizationForm.FormKD);
+        }
+        catch(ArgumentException)
+        {
+            return false;
+        }
+
+        DeriveSeed(destination, normalizedMnemonic, normalizedPassphrase);
         return true;
     }
 
-    private static void DeriveSeed(Span<byte> destination, string mnemonic, string passphrase)
+    private static void DeriveSeed(Span<byte> destination, string normalizedMnemonic, string normalizedPassphrase)
     {
-        string normalizedMnemonic = mnemonic.Normalize(NormalizationForm.FormKD);
-        string normalizedSaltedPassword = $"mnemonic{passphrase.Normalize(NormalizationForm.FormKD)}";
+        string normalizedSaltedPassword = $"mnemonic{normalizedPassphrase}";
 
         int passwordSize = Encoding.UTF8.GetByteCount(normalizedMnemonic);
         int saltBufferSize = Encoding.UTF8.GetByteCount(normalizedSaltedPassword);

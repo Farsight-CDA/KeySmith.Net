@@ -25,4 +25,16 @@ public class BIP39Tests
     [InlineData(MNEMONIC, null, "passphrase")]
     public void Should_Reject_Null_Argument(string? mnemonic, string? passphrase, string parameterName)
         => Assert.Throws<ArgumentNullException>(parameterName, () => BIP39.MnemonicToSeed(mnemonic!, passphrase!));
+
+    [Fact]
+    public void TryMnemonicToSeed_Should_Reject_Invalid_Unicode()
+    {
+        const string UNPAIRED_SURROGATE = "\uD800";
+        byte[] destination = new byte[64];
+        Array.Fill(destination, (byte) 0xFF);
+
+        Assert.False(BIP39.TryMnemonicToSeed(destination, UNPAIRED_SURROGATE));
+        Assert.False(BIP39.TryMnemonicToSeed(destination, MNEMONIC, UNPAIRED_SURROGATE));
+        Assert.All(destination, static value => Assert.Equal((byte) 0xFF, value));
+    }
 }
