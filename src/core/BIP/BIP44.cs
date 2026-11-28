@@ -82,7 +82,7 @@ public static class BIP44
                 throw new ArgumentException($"Invalid derivation path. Empty segment at index {pathIndex}", nameof(path));
             }
 
-            bool isHardened = segment[^1] == '\'' || segment[^1] == 'h';
+            bool isHardened = segment[^1] is '\'' or 'h' or 'H';
 
             if(!UInt32.TryParse(isHardened ? segment[..^1] : segment, NumberStyles.None, CultureInfo.InvariantCulture, out uint derivStep))
             {
@@ -178,7 +178,7 @@ public static class BIP44
                 return false;
             }
 
-            bool isHardened = segment[^1] == '\'' || segment[^1] == 'h';
+            bool isHardened = segment[^1] is '\'' or 'h' or 'H';
 
             if(!UInt32.TryParse(isHardened ? segment[..^1] : segment, NumberStyles.None, CultureInfo.InvariantCulture, out uint derivStep))
             {

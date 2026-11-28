@@ -12,6 +12,8 @@ public class BIP44Tests
     [InlineData("m/44'/501'/0'/0'", new uint[] { 44 + Slip10.HARDENED_OFFSET, 501 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET })]
     [InlineData("m/0/1/2/3/4", new uint[] { 0, 1, 2, 3, 4 })]
     [InlineData("m/0h/1h/2h", new uint[] { 0 + Slip10.HARDENED_OFFSET, 1 + Slip10.HARDENED_OFFSET, 2 + Slip10.HARDENED_OFFSET })]
+    [InlineData("m/0H/1H/2H", new uint[] { 0 + Slip10.HARDENED_OFFSET, 1 + Slip10.HARDENED_OFFSET, 2 + Slip10.HARDENED_OFFSET })]
+    [InlineData("m/44H/60'/0h/0/1", new uint[] { 44 + Slip10.HARDENED_OFFSET, 60 + Slip10.HARDENED_OFFSET, 0 + Slip10.HARDENED_OFFSET, 0, 1 })]
     [InlineData("m", new uint[] { })]
     public void Parse_Path_Should_Return_Correct_Indexes(string path, uint[] expected)
     {
@@ -111,6 +113,7 @@ public class BIP44Tests
     [Theory]
     [InlineData("m/44'/60'/0'/0/0", true)]
     [InlineData("m/0/1/2", true)]
+    [InlineData("m/44H/60H/0H/0/0", true)]
     [InlineData("m", true)]
     [InlineData("n/44'/60'/0'/0/0", false)]
     [InlineData("m/invalid", false)]
