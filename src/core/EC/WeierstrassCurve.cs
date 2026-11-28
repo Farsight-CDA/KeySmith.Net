@@ -164,11 +164,16 @@ public abstract class WeierstrassCurve : ECCurve
                 _ = HMACSHA512.HashData(currentChainCode, dataBuffer, digest);
 
                 var ilNum = new BigInteger(il, isUnsigned: true, isBigEndian: true);
+
+                // SLIP-10 / BIP32: the derived key is invalid if parse256(IL) >= n or ki == 0
+                if(ilNum < N)
+                {
                 newKeyNum = (ilNum + currentKeyNum) % N;
 
                 if(IsValidPrivateKey(newKeyNum))
                 {
                     break;
+                }
                 }
 
                 dataBuffer[0] = 1;

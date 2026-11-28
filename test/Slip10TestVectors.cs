@@ -17,6 +17,9 @@ public class Slip10TestVectors
 {
     private static readonly string _seed1 = "000102030405060708090a0b0c0d0e0f";
     private static readonly string _seed2 = "fffcf9f6f3f0edeae7e4e1dedbd8d5d2cfccc9c6c3c0bdbab7b4b1aeaba8a5a29f9c999693908d8a8784817e7b7875726f6c696663605d5a5754514e4b484542";
+    // BIP32 test vectors 3 and 4: test retention of leading zeros in private keys
+    private static readonly string _seed3 = "4b381541583be4423346c643850da4b320e46a87ae3d2a4e6da11eba819cd4acba45d239319ac14f863b8d5ab5a0d0c64d2e8a1e7d1457df2e5a3c51c73235be";
+    private static readonly string _seed4 = "3ddd5602285899a946114506157c7997e5444528f3003f6134712147db19b678";
 
     public static readonly TheoryData<Slip10TestVector> Secp256k1 = [
         new Slip10TestVector(
@@ -102,6 +105,41 @@ public class Slip10TestVectors
             "9452b549be8cea3ecb7a84bec10dcfd94afe4d129ebfd3b3cb58eedf394ed271",
             "bb7d39bdb83ecf58f2fd82b6d918341cbef428661ef01ab97c28a4842125ac23",
             "024d902e1a2fc7a8755ab5b694c575fce742c48d9ff192e63df5193e4c7afe1f9c"
+        ),
+        new Slip10TestVector(
+            _seed3,
+            "m",
+            "01d28a3e53cffa419ec122c968b3259e16b65076495494d97cae10bbfec3c36f",
+            "00ddb80b067e0d4993197fe10f2657a844a384589847602d56f0c629c81aae32",
+            "03683af1ba5743bdfc798cf814efeeab2735ec52d95eced528e692b8e34c4e5669"
+        ),
+        new Slip10TestVector(
+            _seed3,
+            "m/0'",
+            "e5fea12a97b927fc9dc3d2cb0d1ea1cf50aa5a1fdc1f933e8906bb38df3377bd",
+            "491f7a2eebc7b57028e0d3faa0acda02e75c33b03c48fb288c41e2ea44e1daef",
+            "026557fdda1d5d43d79611f784780471f086d58e8126b8c40acb82272a7712e7f2"
+        ),
+        new Slip10TestVector(
+            _seed4,
+            "m",
+            "d0c8a1f6edf2500798c3e0b54f1b56e45f6d03e6076abd36e5e2f54101e44ce6",
+            "12c0d59c7aa3a10973dbd3f478b65f2516627e3fe61e00c345be9a477ad2e215",
+            "026f6fedc9240f61daa9c7144b682a430a3a1366576f840bf2d070101fcbc9a02d"
+        ),
+        new Slip10TestVector(
+            _seed4,
+            "m/0'",
+            "cdc0f06456a14876c898790e0b3b1a41c531170aec69da44ff7b7265bfe7743b",
+            "00d948e9261e41362a688b916f297121ba6bfb2274a3575ac0e456551dfd7f7e",
+            "039382d2b6003446792d2917f7ac4b3edf079a1a94dd4eb010dc25109dda680a9d"
+        ),
+        new Slip10TestVector(
+            _seed4,
+            "m/0'/1'",
+            "a48ee6674c5264a237703fd383bccd9fad4d9378ac98ab05e6e7029b06360c0d",
+            "3a2086edd7d9df86c3487a5905a1712a9aa664bce8cc268141e07549eaa8661d",
+            "032edaf9e591ee27f3c69c36221e3c54c38088ef34e93fbb9bb2d4d9b92364cbbd"
         )
     ];
 
