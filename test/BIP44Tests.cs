@@ -84,8 +84,7 @@ public class BIP44Tests
     {
         string path = "m/44'/60'/0'/0/0";
         uint[] destinationArray = new uint[4];
-        Span<uint> destination = destinationArray;
-        Assert.Throws<InvalidOperationException>(() => BIP44.Parse(path, destinationArray, out _));
+        Assert.Throws<ArgumentException>("destination", () => BIP44.Parse(path, destinationArray, out _));
     }
 
     [Fact]
@@ -93,8 +92,20 @@ public class BIP44Tests
     {
         string path = "m/44'/60'/0'/0/0";
         uint[] destinationArray = new uint[6];
-        Span<uint> destination = destinationArray;
-        Assert.Throws<InvalidOperationException>(() => BIP44.Parse(path, destinationArray, out _));
+        Assert.Throws<ArgumentException>("destination", () => BIP44.Parse(path, destinationArray, out _));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("n/44'/60'/0'/0/0")]
+    [InlineData("m/")]
+    [InlineData("m//")]
+    [InlineData("m/invalid")]
+    [InlineData("m/2147483648")]
+    public void Parse_To_Destination_Should_Throw_On_Invalid_Path(string path)
+    {
+        uint[] destinationArray = new uint[BIP44.GetPathLength(path)];
+        Assert.Throws<ArgumentException>("path", () => BIP44.Parse(path, destinationArray, out _));
     }
 
     [Theory]

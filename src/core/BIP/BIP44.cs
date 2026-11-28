@@ -179,13 +179,21 @@ public static class BIP44
     /// <param name="destination"></param>
     /// <param name="bytesWritten"></param>
     /// <returns></returns>
-    /// <exception cref="ArgumentException"></exception>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> does not match the number of indexes in <paramref name="path"/>, or <paramref name="path"/> is not a valid derivation path.</exception>
     public static void Parse(ReadOnlySpan<char> path, Span<uint> destination, out int bytesWritten)
     {
-        if(!TryParse(path, destination, out bytesWritten))
+        if(TryParse(path, destination, out bytesWritten))
         {
-            throw new InvalidOperationException("Parsing BIP44 derivation path failed");
+            return;
         }
+
+        int pathLength = GetPathLength(path);
+        if(destination.Length != pathLength)
+        {
+            throw new ArgumentException($"Destination must have a length of {pathLength}.", nameof(destination));
+        }
+
+        throw new ArgumentException("Invalid derivation path", nameof(path));
     }
 
     /// <summary>
