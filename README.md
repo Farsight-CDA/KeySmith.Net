@@ -20,7 +20,7 @@ Uses [Secp256k1.Net](https://github.com/zone117x/Secp256k1.Net) behind the scene
 
 #### `Keysmith.Net.ED25519`
 
-Uses [NSec](https://nsec.rocks/) behind the scenes for curve math which is also MIT licensed.
+Uses [libsodium](https://libsodium.org/) behind the scenes for curve math which is ISC licensed.
 
 ## Features
 

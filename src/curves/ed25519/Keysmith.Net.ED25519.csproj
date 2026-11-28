@@ -5,6 +5,7 @@
 		<Description>ED25519 implementation for Keysmith.Net</Description>
 		<PackageTags>SLIP10;ED25519;BIP32;BIP39;BIP44;Wallet;Bitcoin;Ethereum;Solana;Cardano</PackageTags>
 		<RootNamespace>Keysmith.Net</RootNamespace>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -12,7 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="NSec.Cryptography" Version="26.4.0" />
+		<PackageReference Include="libsodium" Version="1.0.22" />
 	</ItemGroup>
 
 </Project>

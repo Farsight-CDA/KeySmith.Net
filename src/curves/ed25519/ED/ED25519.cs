@@ -1,5 +1,5 @@
 using Keysmith.Net.EC;
-using NSec.Cryptography;
+using System.Security.Cryptography;
 
 namespace Keysmith.Net.ED;
 
@@ -14,16 +14,20 @@ public sealed class ED25519 : EdwardCurve
     public static readonly ED25519 Instance = new ED25519();
 
     /// <inheritdoc />
-    public override int PrivateKeyLength => SignatureAlgorithm.Ed25519.PrivateKeySize;
+    public override int PrivateKeyLength => LibSodium.ED25519_SEED_BYTES;
     /// <inheritdoc />
-    public override int PublicKeyLength => SignatureAlgorithm.Ed25519.PublicKeySize;
+    public override int PublicKeyLength => LibSodium.ED25519_PUBLIC_KEY_BYTES;
     /// <inheritdoc />
-    public override int SignatureLength => SignatureAlgorithm.Ed25519.SignatureSize;
+    public override int SignatureLength => LibSodium.ED25519_SIGNATURE_BYTES;
 
     /// <inheritdoc />
     protected override ReadOnlySpan<byte> NameBytes => "ed25519 seed"u8;
 
-    private ED25519() { }
+    // Every libsodium call goes through this singleton, so initializing here covers all of them
+    private ED25519()
+    {
+        LibSodium.Initialize();
+    }
 
     /// <inheritdoc />
     public override void MakePublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
@@ -37,43 +41,34 @@ public sealed class ED25519 : EdwardCurve
             throw new ArgumentException($"Invalid destination length, has to be {PublicKeyLength} bytes", nameof(destination));
         }
 
-        Key key = null!;
+        Span<byte> secretKey = stackalloc byte[LibSodium.ED25519_SECRET_KEY_BYTES];
 
         try
         {
-            if(!Key.TryImport(SignatureAlgorithm.Ed25519, privateKey, KeyBlobFormat.RawPrivateKey, out key!))
-            {
-                throw new InvalidOperationException("Importing ed25519 private key failed");
-            }
-
-            if(!key.PublicKey.TryExport(KeyBlobFormat.RawPublicKey, destination, out int bytesWritten) || bytesWritten != destination.Length)
-            {
-                throw new InvalidOperationException("Exporting ed25519 public key failed");
-            }
+            LibSodium.ED25519SeedKeyPair(privateKey, destination, secretKey);
         }
         finally
         {
-            key?.Dispose();
+            CryptographicOperations.ZeroMemory(secretKey);
         }
     }
 
     /// <inheritdoc />
     protected override void SignInner(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination)
     {
-        Key key = null!;
+        Span<byte> publicKey = stackalloc byte[LibSodium.ED25519_PUBLIC_KEY_BYTES];
+        Span<byte> secretKey = stackalloc byte[LibSodium.ED25519_SECRET_KEY_BYTES];
 
         try
         {
-            if(!Key.TryImport(SignatureAlgorithm.Ed25519, privateKey, KeyBlobFormat.RawPrivateKey, out key!))
-            {
-                throw new InvalidOperationException("Importing ed25519 private key failed");
-            }
-
-            SignatureAlgorithm.Ed25519.Sign(key, data, destination);
+            // Always derive the public key from the seed. Ed25519 nonces don't depend on the public key,
+            // so signing the same message with a mismatched public key reveals the private scalar.
+            LibSodium.ED25519SeedKeyPair(privateKey, publicKey, secretKey);
+            LibSodium.ED25519SignDetached(secretKey, data, destination);
         }
         finally
         {
-            key?.Dispose();
+            CryptographicOperations.ZeroMemory(secretKey);
         }
     }
 
@@ -95,8 +90,7 @@ public sealed class ED25519 : EdwardCurve
         {
             throw new ArgumentException($"Invalid signature length, has to be {SignatureLength} bytes", nameof(signature));
         }
-
-        return PublicKey.TryImport(SignatureAlgorithm.Ed25519, publicKey, KeyBlobFormat.RawPublicKey, out var key)
-            && SignatureAlgorithm.Ed25519.Verify(key!, data, signature);
+        //
+        return LibSodium.ED25519VerifyDetached(publicKey, data, signature);
     }
 }
