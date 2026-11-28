@@ -47,6 +47,73 @@ public class Slip10Tests
         _ = Assert.Throws<ArgumentException>("path", () => Slip10.DerivePath(Secp256k1.Instance, seed, path));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(15)]
+    [InlineData(65)]
+    public void DeriveMasterKey_Should_ThrowArgumentException_WhenSeedLengthIsInvalid(int seedLength)
+    {
+        byte[] seed = new byte[seedLength];
+
+        _ = Assert.Throws<ArgumentException>("seed", () => Slip10.DeriveMasterKey(Secp256k1.Instance, seed));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(15)]
+    [InlineData(65)]
+    public void DerivePath_Should_ThrowArgumentException_WhenSeedLengthIsInvalid(int seedLength)
+    {
+        byte[] seed = new byte[seedLength];
+
+        _ = Assert.Throws<ArgumentException>("seed", () => Slip10.DerivePath(Secp256k1.Instance, seed, "m/0"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(15)]
+    [InlineData(65)]
+    public void TryGetMasterKeyFromSeed_Should_Fail_WhenSeedLengthIsInvalid(int seedLength)
+    {
+        byte[] seed = new byte[seedLength];
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
+
+        bool success = Slip10.TryGetMasterKeyFromSeed(Secp256k1.Instance, seed, key, chainCode);
+
+        Assert.False(success);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(15)]
+    [InlineData(65)]
+    public void TryDerivePath_Should_Fail_WhenSeedLengthIsInvalid(int seedLength)
+    {
+        byte[] seed = new byte[seedLength];
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
+
+        bool success = Slip10.TryDerivePath(ED25519.Instance, seed, key, chainCode, "m/0'");
+
+        Assert.False(success);
+    }
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(32)]
+    [InlineData(64)]
+    public void TryGetMasterKeyFromSeed_Should_Succeed_WhenSeedLengthIsValid(int seedLength)
+    {
+        byte[] seed = new byte[seedLength];
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
+
+        bool success = Slip10.TryGetMasterKeyFromSeed(Secp256k1.Instance, seed, key, chainCode);
+
+        Assert.True(success);
+    }
+
     [Fact]
     public void TryDerivePath_Should_NotOverflowStack_WhenPathIsVeryLong()
     {

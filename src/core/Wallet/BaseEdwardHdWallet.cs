@@ -45,6 +45,10 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
     protected BaseEdwardHdWallet(TCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<char> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
+        if(!Slip10.IsValidSeedLength(seed))
+        {
+            throw new ArgumentException($"Invalid seed length, has to be between {Slip10.MIN_SEED_LENGTH} and {Slip10.MAX_SEED_LENGTH} bytes", nameof(seed));
+        }
         _curve = curve;
 
         _privateKey = new byte[32];
