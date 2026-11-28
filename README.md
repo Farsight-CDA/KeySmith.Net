@@ -36,8 +36,11 @@ Converts mnemonic words to the seed used for deriving private keys.
 ```cs
 byte[] seed = BIP39.MnemonicToSeed("[mnemonics]");
 //Or using spans
-Span<byte> seed = stackalloc byte[256];
-BIP39.TryMnemonicToSeed(seed, "[mnemonics]")
+Span<byte> seed = stackalloc byte[64]; 
+if(!BIP39.TryMnemonicToSeed(seed, "[mnemonics]"))
+{
+    // Destination is not 64 bytes, mnemonic is empty or passphrase is null
+}
 ```
 
 #### Performance
@@ -61,13 +64,16 @@ Span<byte> key = stackalloc byte[32];
 Span<byte> chainCode = stackalloc byte[32];
 Span<uint> path = stackalloc uint[5];
 BIP44.Ethereum(path);
-Slip10.TryDerivePath(
+if(!Slip10.TryDerivePath(
     Secp256k1.Instance,
     seed,
     key,
     chainCode,
     path
-);
+))
+{
+    // key or chainCode is not 32 bytes, or they overlap
+}
 ```
 
 #### Performance
