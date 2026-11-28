@@ -63,14 +63,26 @@ public class ED25519 : EdwardCurve
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Verifies a 64 byte Ed25519 signature over the given data using a 32 byte raw public key.
+    /// Returns <c>false</c> for public keys that are not a valid point encoding.
+    /// </summary>
+    /// <param name="publicKey"></param>
+    /// <param name="data"></param>
+    /// <param name="signature"></param>
+    /// <returns></returns>
     public override bool Verify(ReadOnlySpan<byte> publicKey, ReadOnlySpan<byte> data, ReadOnlySpan<byte> signature)
     {
-        if(!PublicKey.TryImport(SignatureAlgorithm.Ed25519, publicKey, KeyBlobFormat.RawPublicKey, out var key))
+        if(publicKey.Length != PublicKeyLength)
         {
-            throw new NotSupportedException();
+            throw new ArgumentException($"Invalid public key length, has to be {PublicKeyLength} bytes", nameof(publicKey));
         }
-        //
-        return SignatureAlgorithm.Ed25519.Verify(key!, data, signature);
+        if(signature.Length != SignatureLength)
+        {
+            throw new ArgumentException($"Invalid signature length, has to be {SignatureLength} bytes", nameof(signature));
+        }
+
+        return PublicKey.TryImport(SignatureAlgorithm.Ed25519, publicKey, KeyBlobFormat.RawPublicKey, out var key)
+            && SignatureAlgorithm.Ed25519.Verify(key!, data, signature);
     }
 }
