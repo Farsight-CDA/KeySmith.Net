@@ -86,24 +86,6 @@ public class ScalarArithmeticTests
         Assert.All(destination, x => Assert.Equal(0, x));
     }
 
-    [Fact]
-    public void TryAddMod_Should_SupportDestinationOverlappingInputs()
-    {
-        byte[] modulus = Secp256k1.Instance.NBytes.ToArray();
-        var n = ToNumber(modulus);
-        var a = n - 5;
-        var b = n - 7;
-        var expected = (a + b) % n;
-
-        byte[] aliasA = ToBytes(a, modulus.Length);
-        Assert.True(ScalarArithmetic.TryAddMod(aliasA, ToBytes(b, modulus.Length), modulus, aliasA));
-        Assert.Equal(ToBytes(expected, modulus.Length), aliasA);
-
-        byte[] aliasB = ToBytes(b, modulus.Length);
-        Assert.True(ScalarArithmetic.TryAddMod(ToBytes(a, modulus.Length), aliasB, modulus, aliasB));
-        Assert.Equal(ToBytes(expected, modulus.Length), aliasB);
-    }
-
     [Theory]
     [MemberData(nameof(Moduli))]
     public void IsInRange_Should_MatchReference(string modulusHex)

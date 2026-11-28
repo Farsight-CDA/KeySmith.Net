@@ -46,12 +46,13 @@ internal static class ScalarArithmetic
     /// </summary>
     /// <remarks>
     /// <paramref name="a"/> must be in the range <c>[0, modulus)</c>, which is not checked.
-    /// <paramref name="destination"/> may overlap with <paramref name="a"/> or <paramref name="b"/>.
+    /// <paramref name="destination"/> must not overlap with any of the inputs.
     /// </remarks>
     public static bool TryAddMod(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b, ReadOnlySpan<byte> modulus, Span<byte> destination)
     {
         Debug.Assert(IsValidModulusLength(modulus));
         Debug.Assert(a.Length == modulus.Length && b.Length == modulus.Length && destination.Length == modulus.Length);
+        Debug.Assert(!destination.Overlaps(a) && !destination.Overlaps(b) && !destination.Overlaps(modulus));
 
         Span<ulong> sum = stackalloc ulong[modulus.Length / LIMB_SIZE];
 
@@ -62,7 +63,6 @@ internal static class ScalarArithmetic
             ulong borrowSum = 0;
 
             // Single pass from the least significant limb: sum = a + b, b - modulus and sum - modulus.
-            // Each limb is fully read before destination is written, which makes overlapping buffers safe.
             for(int i = sum.Length - 1; i >= 0; i--)
             {
                 int offset = i * LIMB_SIZE;
