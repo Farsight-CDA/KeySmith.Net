@@ -41,10 +41,10 @@ public class BIP44Tests
     public void TryParse_Should_Return_False_On_Non_Strict_Numeric_Segment(string path)
     {
         Span<uint> destination = new uint[BIP44.GetPathLength(path)];
-        bool success = BIP44.TryParse(path, destination, out int bytesWritten);
+        bool success = BIP44.TryParse(path, destination, out int elementsWritten);
 
         Assert.False(success);
-        Assert.Equal(0, bytesWritten);
+        Assert.Equal(0, elementsWritten);
     }
 
     public static TheoryData<string> NonStrictNumericSegmentPaths => new()
@@ -71,9 +71,9 @@ public class BIP44Tests
     public void Parse_To_Destination_Should_Succeed(string path, int expectedLength)
     {
         Span<uint> destination = new uint[expectedLength];
-        BIP44.Parse(path, destination, out int bytesWritten);
+        BIP44.Parse(path, destination, out int elementsWritten);
 
-        Assert.Equal(expectedLength, bytesWritten);
+        Assert.Equal(expectedLength, elementsWritten);
         uint[] expected = BIP44.Parse(path);
         for(int i = 0; i < expectedLength; i++)
         {
@@ -121,12 +121,12 @@ public class BIP44Tests
     {
         int pathLength = path == "m" ? 0 : path.Split('/').Length - 1;
         Span<uint> destination = new uint[pathLength];
-        bool success = BIP44.TryParse(path, destination, out int bytesWritten);
+        bool success = BIP44.TryParse(path, destination, out int elementsWritten);
 
         Assert.Equal(expectedSuccess, success);
         if(expectedSuccess)
         {
-            Assert.Equal(pathLength, bytesWritten);
+            Assert.Equal(pathLength, elementsWritten);
         }
     }
 

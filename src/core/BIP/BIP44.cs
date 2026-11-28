@@ -95,7 +95,7 @@ public static class BIP44
 
             if(isHardened)
             {
-                derivStep = derivStep += Slip10.HARDENED_OFFSET;
+                derivStep += Slip10.HARDENED_OFFSET;
             }
 
             if(pathIndex >= pathBuffer.Length)
@@ -113,14 +113,10 @@ public static class BIP44
     /// <summary>
     /// Parses the given derivation path into a uint array. Throws if parsing fails.
     /// </summary>
-    /// <param name="path"></param>
-    /// <param name="destination"></param>
-    /// <param name="bytesWritten"></param>
-    /// <returns></returns>
     /// <exception cref="ArgumentException"><paramref name="destination"/> does not match the number of indexes in <paramref name="path"/>, or <paramref name="path"/> is not a valid derivation path.</exception>
-    public static void Parse(ReadOnlySpan<char> path, Span<uint> destination, out int bytesWritten)
+    public static void Parse(ReadOnlySpan<char> path, Span<uint> destination, out int elementsWritten)
     {
-        if(TryParse(path, destination, out bytesWritten))
+        if(TryParse(path, destination, out elementsWritten))
         {
             return;
         }
@@ -137,13 +133,9 @@ public static class BIP44
     /// <summary>
     /// Parses the given derivation path into a given span of uint. Returns false if parsing fails.
     /// </summary>
-    /// <param name="path"></param>
-    /// <param name="destination"></param>
-    /// <param name="bytesWritten"></param>
-    /// <returns></returns>
-    public static bool TryParse(ReadOnlySpan<char> path, Span<uint> destination, out int bytesWritten)
+    public static bool TryParse(ReadOnlySpan<char> path, Span<uint> destination, out int elementsWritten)
     {
-        bytesWritten = 0;
+        elementsWritten = 0;
         if(path.Length == 0 || path[0] != 'm')
         {
             return false;
@@ -162,7 +154,7 @@ public static class BIP44
 
         if(pathLength == 0)
         {
-            bytesWritten = 0;
+            elementsWritten = 0;
             return true;
         }
 
@@ -191,14 +183,14 @@ public static class BIP44
 
             if(isHardened)
             {
-                derivStep = derivStep += Slip10.HARDENED_OFFSET;
+                derivStep += Slip10.HARDENED_OFFSET;
             }
 
             destination[pathIndex] = derivStep;
             pathIndex++;
         }
 
-        bytesWritten = pathLength;
+        elementsWritten = pathLength;
         return true;
     }
 
