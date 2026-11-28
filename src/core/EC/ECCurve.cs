@@ -13,6 +13,11 @@ public abstract class ECCurve
     protected abstract ReadOnlySpan<byte> NameBytes { get; }
 
     /// <summary>
+    /// Gets the number of bytes that makes up a private key on this curve.
+    /// </summary>
+    public abstract int PrivateKeyLength { get; }
+
+    /// <summary>
     /// Verify if the given signature is valid on the given data.
     /// </summary>
     /// <param name="publicKey"></param>

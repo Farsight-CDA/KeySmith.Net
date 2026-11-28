@@ -45,6 +45,9 @@ public abstract class WeierstrassCurve : ECCurve
     /// </summary>
     public abstract ReadOnlySpan<byte> NBytes { get; }
 
+    /// <inheritdoc/>
+    public sealed override int PrivateKeyLength => NBytes.Length;
+
     /// <summary>
     /// Validates if the given key is valid for this ECCurve.
     /// </summary>
@@ -88,9 +91,9 @@ public abstract class WeierstrassCurve : ECCurve
     /// <param name="destination"></param>
     public void Sign(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination)
     {
-        if(privateKey.Length != NBytes.Length)
+        if(privateKey.Length != PrivateKeyLength)
         {
-            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
         }
         if(hash.Length != MessageHashLength)
         {
@@ -112,9 +115,9 @@ public abstract class WeierstrassCurve : ECCurve
     /// <param name="destination"></param>
     public void SignRecoverable(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> hash, Span<byte> destination)
     {
-        if(privateKey.Length != NBytes.Length)
+        if(privateKey.Length != PrivateKeyLength)
         {
-            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
         }
         if(hash.Length != MessageHashLength)
         {

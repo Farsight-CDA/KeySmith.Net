@@ -49,9 +49,9 @@ public sealed class Secp256k1 : WeierstrassCurve
     /// <inheritdoc/>
     public override void MakeCompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
     {
-        if(privateKey.Length != NBytes.Length)
+        if(privateKey.Length != PrivateKeyLength)
         {
-            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
         }
         if(destination.Length != CompressedPublicKeyLength)
         {
@@ -64,9 +64,9 @@ public sealed class Secp256k1 : WeierstrassCurve
     /// <inheritdoc/>
     public override void MakeUncompressedPublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
     {
-        if(privateKey.Length != NBytes.Length)
+        if(privateKey.Length != PrivateKeyLength)
         {
-            throw new ArgumentException($"Invalid private key length, has to be {NBytes.Length} bytes", nameof(privateKey));
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
         }
         if(destination.Length != UncompressedPublicKeyLength)
         {

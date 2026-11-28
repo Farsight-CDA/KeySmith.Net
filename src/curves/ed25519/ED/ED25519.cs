@@ -6,7 +6,7 @@ namespace Keysmith.Net.ED;
 /// <summary>
 /// <see href="https://neuromancer.sk/std/other/Ed25519" />
 /// </summary>
-public class ED25519 : EdwardCurve
+public sealed class ED25519 : EdwardCurve
 {
     /// <summary>
     /// Singleton instance of the ED25519 elliptic curve.
@@ -14,27 +14,41 @@ public class ED25519 : EdwardCurve
     public static readonly ED25519 Instance = new ED25519();
 
     /// <inheritdoc />
+    public override int PrivateKeyLength => SignatureAlgorithm.Ed25519.PrivateKeySize;
+    /// <inheritdoc />
     public override int PublicKeyLength => SignatureAlgorithm.Ed25519.PublicKeySize;
     /// <inheritdoc />
     public override int SignatureLength => SignatureAlgorithm.Ed25519.SignatureSize;
 
     /// <inheritdoc />
     protected override ReadOnlySpan<byte> NameBytes => "ed25519 seed"u8;
+
+    private ED25519() { }
+
     /// <inheritdoc />
     public override void MakePublicKey(ReadOnlySpan<byte> privateKey, Span<byte> destination)
     {
+        if(privateKey.Length != PrivateKeyLength)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
+        }
+        if(destination.Length != PublicKeyLength)
+        {
+            throw new ArgumentException($"Invalid destination length, has to be {PublicKeyLength} bytes", nameof(destination));
+        }
+
         Key key = null!;
 
         try
         {
             if(!Key.TryImport(SignatureAlgorithm.Ed25519, privateKey, KeyBlobFormat.RawPrivateKey, out key!))
             {
-                throw new NotSupportedException();
+                throw new InvalidOperationException("Importing ed25519 private key failed");
             }
 
-            if(!key.PublicKey.TryExport(KeyBlobFormat.RawPublicKey, destination, out _))
+            if(!key.PublicKey.TryExport(KeyBlobFormat.RawPublicKey, destination, out int bytesWritten) || bytesWritten != destination.Length)
             {
-                throw new NotSupportedException();
+                throw new InvalidOperationException("Exporting ed25519 public key failed");
             }
         }
         finally
@@ -52,7 +66,7 @@ public class ED25519 : EdwardCurve
         {
             if(!Key.TryImport(SignatureAlgorithm.Ed25519, privateKey, KeyBlobFormat.RawPrivateKey, out key!))
             {
-                throw new NotSupportedException();
+                throw new InvalidOperationException("Importing ed25519 private key failed");
             }
 
             SignatureAlgorithm.Ed25519.Sign(key, data, destination);

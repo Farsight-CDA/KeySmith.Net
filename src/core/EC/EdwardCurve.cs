@@ -34,6 +34,10 @@ public abstract class EdwardCurve : ECCurve
     /// <param name="destination"></param>
     public void Sign(ReadOnlySpan<byte> privateKey, ReadOnlySpan<byte> data, Span<byte> destination)
     {
+        if(privateKey.Length != PrivateKeyLength)
+        {
+            throw new ArgumentException($"Invalid private key length, has to be {PrivateKeyLength} bytes", nameof(privateKey));
+        }
         if(destination.Length != SignatureLength)
         {
             throw new ArgumentException($"Invalid destination length, has to be {SignatureLength} bytes", nameof(destination));
