@@ -37,7 +37,7 @@ public static class BIP44
     /// </summary>
     /// <param name="accountIndex"></param>
     /// <returns></returns>
-    public static string Cosmos(int accountIndex = 0)
+    public static string Cosmos(uint accountIndex = 0)
         => $"m/44'/{(int) Slip44CoinType.Cosmos}'/0'/0/{accountIndex}";
 
     /// <summary>
@@ -55,15 +55,15 @@ public static class BIP44
         );
 
     /// <summary>
-    /// Constructs a derivation path typically used by Cosmos chains.
+    /// Constructs a derivation path typically used by Solana.
     /// </summary>
     /// <param name="accountIndex"></param>
     /// <returns></returns>
-    public static string Solana(int accountIndex = 0)
+    public static string Solana(uint accountIndex = 0)
         => $"m/44'/{(int) Slip44CoinType.Solana}'/{accountIndex}'/0'";
 
     /// <summary>
-    /// Constructs a derivation path typically used by Cosmos chains and writes it to a provided span.
+    /// Constructs a derivation path typically used by Solana and writes it to a provided span.
     /// </summary>
     /// <param name="destination"></param>
     /// <param name="accountIndex"></param>
