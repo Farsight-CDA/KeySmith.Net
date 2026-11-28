@@ -49,34 +49,46 @@ public abstract class EdwardCurve : ECCurve
     {
         Span<byte> buffer = stackalloc byte[64];
 
-        _ = HMACSHA512.HashData(NameBytes, seed, buffer);
+        try
+        {
+            _ = HMACSHA512.HashData(NameBytes, seed, buffer);
 
-        var il = buffer[..32];
-        var ir = buffer[32..];
+            var il = buffer[..32];
+            var ir = buffer[32..];
 
-        il.CopyTo(keyDestination);
-        ir.CopyTo(chainCodeDestination);
+            il.CopyTo(keyDestination);
+            ir.CopyTo(chainCodeDestination);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(buffer);
+        }
     }
 
     internal override void GetChildKeyDerivation(Span<byte> currentKey, Span<byte> currentChainCode, uint index)
     {
-        Span<byte> dataBuffer = stackalloc byte[37];
-
         if(index < Slip10.HARDENED_OFFSET)
         {
             throw new NotSupportedException("Edwards curves do not support derivation paths with un-hardened elements");
         }
-        else
+
+        Span<byte> dataBuffer = stackalloc byte[37];
+        Span<byte> digest = stackalloc byte[64];
+
+        try
         {
             currentKey.CopyTo(dataBuffer[1..]);
+            BinaryPrimitives.WriteUInt32BigEndian(dataBuffer[^4..], index);
+
+            _ = HMACSHA512.HashData(currentChainCode, dataBuffer, digest);
+
+            digest[..32].CopyTo(currentKey);
+            digest[32..].CopyTo(currentChainCode);
         }
-
-        BinaryPrimitives.WriteUInt32BigEndian(dataBuffer[^4..], index);
-
-        Span<byte> digest = stackalloc byte[64];
-        _ = HMACSHA512.HashData(currentChainCode, dataBuffer, digest);
-
-        digest[..32].CopyTo(currentKey);
-        digest[32..].CopyTo(currentChainCode);
+        finally
+        {
+            CryptographicOperations.ZeroMemory(dataBuffer);
+            CryptographicOperations.ZeroMemory(digest);
+        }
     }
 }

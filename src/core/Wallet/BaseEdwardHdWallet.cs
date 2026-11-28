@@ -1,13 +1,15 @@
 using Keysmith.Net.BIP;
 using Keysmith.Net.EC;
 using Keysmith.Net.SLIP;
+using System.Security.Cryptography;
 
 namespace Keysmith.Net.Wallet;
 
 /// <summary>
 /// Base class containing blockchain agnostic standards to be inherited by chain specific wallets.
+/// Dispose the wallet to zero the private key once it is no longer needed.
 /// </summary>
-public abstract class BaseEdwardHdWallet<TCurve>
+public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
     where TCurve : EdwardCurve
 {
     /// <summary>
@@ -22,6 +24,8 @@ public abstract class BaseEdwardHdWallet<TCurve>
     /// Public key of the wallet.
     /// </summary>
     protected readonly byte[] _publicKey;
+    private bool _disposed;
+
     ///
     protected BaseEdwardHdWallet(TCurve curve, ReadOnlySpan<byte> privateKey)
     {
@@ -40,9 +44,16 @@ public abstract class BaseEdwardHdWallet<TCurve>
 
         _privateKey = new byte[32];
         Span<byte> buffer = stackalloc byte[32];
-        if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+        try
         {
-            throw new ArgumentException("Invalid path", nameof(path));
+            if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+            {
+                throw new ArgumentException("Invalid path", nameof(path));
+            }
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(buffer);
         }
 
         _publicKey = new byte[_curve.PublicKeyLength];
@@ -56,9 +67,16 @@ public abstract class BaseEdwardHdWallet<TCurve>
 
         _privateKey = new byte[32];
         Span<byte> buffer = stackalloc byte[32];
-        if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+        try
         {
-            throw new ArgumentException("Invalid path", nameof(path));
+            if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+            {
+                throw new ArgumentException("Invalid path", nameof(path));
+            }
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(buffer);
         }
 
         _publicKey = new byte[_curve.PublicKeyLength];
@@ -71,16 +89,24 @@ public abstract class BaseEdwardHdWallet<TCurve>
         _curve = curve;
 
         Span<byte> seed = stackalloc byte[64];
-        if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
-        {
-            throw new ArgumentException("Invalid mnemonics", nameof(mnemonic));
-        }
-
-        _privateKey = new byte[32];
         Span<byte> buffer = stackalloc byte[32];
-        if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+        try
         {
-            throw new ArgumentException("Invalid path", nameof(path));
+            if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
+            {
+                throw new ArgumentException("Invalid mnemonics", nameof(mnemonic));
+            }
+
+            _privateKey = new byte[32];
+            if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+            {
+                throw new ArgumentException("Invalid path", nameof(path));
+            }
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(seed);
+            CryptographicOperations.ZeroMemory(buffer);
         }
 
         _publicKey = new byte[_curve.PublicKeyLength];
@@ -93,16 +119,24 @@ public abstract class BaseEdwardHdWallet<TCurve>
         _curve = curve;
 
         Span<byte> seed = stackalloc byte[64];
-        if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
-        {
-            throw new ArgumentException("Invalid mnemonics", nameof(mnemonic));
-        }
-
-        _privateKey = new byte[32];
         Span<byte> buffer = stackalloc byte[32];
-        if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+        try
         {
-            throw new ArgumentException("Invalid path", nameof(path));
+            if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
+            {
+                throw new ArgumentException("Invalid mnemonics", nameof(mnemonic));
+            }
+
+            _privateKey = new byte[32];
+            if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
+            {
+                throw new ArgumentException("Invalid path", nameof(path));
+            }
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(seed);
+            CryptographicOperations.ZeroMemory(buffer);
         }
 
         _publicKey = new byte[_curve.PublicKeyLength];
@@ -116,6 +150,8 @@ public abstract class BaseEdwardHdWallet<TCurve>
     /// <returns></returns>
     public byte[] Sign(ReadOnlySpan<byte> data)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         byte[] signature = new byte[_curve.SignatureLength];
         _curve.Sign(_privateKey, data, signature);
         return signature;
@@ -129,6 +165,8 @@ public abstract class BaseEdwardHdWallet<TCurve>
     /// <returns></returns>
     public bool TrySign(ReadOnlySpan<byte> data, Span<byte> destination)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         if(destination.Length != _curve.SignatureLength)
         {
             return false;
@@ -136,5 +174,29 @@ public abstract class BaseEdwardHdWallet<TCurve>
 
         _curve.Sign(_privateKey, data, destination);
         return true;
+    }
+
+    /// <summary>
+    /// Zeroes the private key. The wallet cannot sign afterwards.
+    /// </summary>
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Zeroes the private key. Derived wallets holding additional secrets should override this and call the base implementation.
+    /// </summary>
+    /// <param name="disposing"></param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if(_disposed)
+        {
+            return;
+        }
+
+        CryptographicOperations.ZeroMemory(_privateKey);
+        _disposed = true;
     }
 }

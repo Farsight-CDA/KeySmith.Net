@@ -114,60 +114,74 @@ public abstract class WeierstrassCurve : ECCurve
     {
         Span<byte> buffer = stackalloc byte[64];
 
-        _ = HMACSHA512.HashData(NameBytes, seed, buffer);
-
-        var il = buffer[..32];
-        var ir = buffer[32..];
-
-        if(!IsValidPrivateKey(il))
+        try
         {
-            GetMasterKeyFromSeed(buffer, il, ir);
-        }
+            _ = HMACSHA512.HashData(NameBytes, seed, buffer);
 
-        il.CopyTo(keyDestination);
-        ir.CopyTo(chainCodeDestination);
+            var il = buffer[..32];
+            var ir = buffer[32..];
+
+            if(!IsValidPrivateKey(il))
+            {
+                GetMasterKeyFromSeed(buffer, il, ir);
+            }
+
+            il.CopyTo(keyDestination);
+            ir.CopyTo(chainCodeDestination);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(buffer);
+        }
     }
 
     internal override void GetChildKeyDerivation(Span<byte> currentKey, Span<byte> currentChainCode, uint index)
     {
         Span<byte> dataBuffer = stackalloc byte[37];
-
-        if(index < Slip10.HARDENED_OFFSET)
-        {
-            MakeCompressedPublicKey(currentKey, dataBuffer[..^4]);
-        }
-        else
-        {
-            currentKey.CopyTo(dataBuffer[1..]);
-        }
-
-        BinaryPrimitives.WriteUInt32BigEndian(dataBuffer[^4..], index);
-
-        var currentKeyNum = new BigInteger(currentKey, isUnsigned: true, isBigEndian: true);
-        BigInteger newKeyNum = 0;
-
         Span<byte> digest = stackalloc byte[64];
 
-        var il = digest[..32];
-        var newChainCode = digest[32..];
-
-        while(true)
+        try
         {
-            _ = HMACSHA512.HashData(currentChainCode, dataBuffer, digest);
-
-            var ilNum = new BigInteger(il, isUnsigned: true, isBigEndian: true);
-            newKeyNum = (ilNum + currentKeyNum) % N;
-
-            if(IsValidPrivateKey(newKeyNum))
+            if(index < Slip10.HARDENED_OFFSET)
             {
-                break;
+                MakeCompressedPublicKey(currentKey, dataBuffer[..^4]);
+            }
+            else
+            {
+                currentKey.CopyTo(dataBuffer[1..]);
             }
 
-            dataBuffer[0] = 1;
-            newChainCode.CopyTo(dataBuffer[1..]);
-        }
+            BinaryPrimitives.WriteUInt32BigEndian(dataBuffer[^4..], index);
 
-        _ = newKeyNum.TryWriteBytes(currentKey, out _, isUnsigned: true, isBigEndian: true);
-        newChainCode.CopyTo(currentChainCode);
+            var currentKeyNum = new BigInteger(currentKey, isUnsigned: true, isBigEndian: true);
+            BigInteger newKeyNum = 0;
+
+            var il = digest[..32];
+            var newChainCode = digest[32..];
+
+            while(true)
+            {
+                _ = HMACSHA512.HashData(currentChainCode, dataBuffer, digest);
+
+                var ilNum = new BigInteger(il, isUnsigned: true, isBigEndian: true);
+                newKeyNum = (ilNum + currentKeyNum) % N;
+
+                if(IsValidPrivateKey(newKeyNum))
+                {
+                    break;
+                }
+
+                dataBuffer[0] = 1;
+                newChainCode.CopyTo(dataBuffer[1..]);
+            }
+
+            _ = newKeyNum.TryWriteBytes(currentKey, out _, isUnsigned: true, isBigEndian: true);
+            newChainCode.CopyTo(currentChainCode);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(dataBuffer);
+            CryptographicOperations.ZeroMemory(digest);
+        }
     }
 }
