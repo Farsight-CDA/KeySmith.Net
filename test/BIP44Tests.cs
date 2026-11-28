@@ -30,6 +30,39 @@ public class BIP44Tests
         => Assert.Throws<ArgumentException>(() => BIP44.Parse(path));
 
     [Theory]
+    [MemberData(nameof(NonStrictNumericSegmentPaths))]
+    public void Parse_Path_Should_Throw_On_Non_Strict_Numeric_Segment(string path)
+        => Assert.Throws<ArgumentException>(() => BIP44.Parse(path));
+
+    [Theory]
+    [MemberData(nameof(NonStrictNumericSegmentPaths))]
+    public void TryParse_Should_Return_False_On_Non_Strict_Numeric_Segment(string path)
+    {
+        Span<uint> destination = new uint[BIP44.GetPathLength(path)];
+        bool success = BIP44.TryParse(path, destination, out int bytesWritten);
+
+        Assert.False(success);
+        Assert.Equal(0, bytesWritten);
+    }
+
+    public static TheoryData<string> NonStrictNumericSegmentPaths => new()
+    {
+        "m/+44'/60'/0'/0/0",   // leading sign
+        "m/44'/-0'/0'/0/0",    // negative sign
+        "m/ 44'/60'/0'/0/0",   // leading whitespace
+        "m/44 '/60'/0'/0/0",   // trailing whitespace before hardened marker
+        "m/44'/60'/0'/0/0 ",   // trailing whitespace
+        "m/44'/60'/0'/0/\t0",  // leading tab
+        "m/1,000",             // thousands separator
+        "m/0x2C",              // hex prefix
+        "m/2C",                // hex digits
+        "m/1e3",               // exponent
+        "m/1.0",               // decimal point
+        "m/٤٤'",     // Arabic-Indic digits
+        "m/４４'",     // full-width digits
+    };
+
+    [Theory]
     [InlineData("m/44'/60'/0'/0/0", 5)]
     [InlineData("m/0/1/2", 3)]
     [InlineData("m", 0)]
