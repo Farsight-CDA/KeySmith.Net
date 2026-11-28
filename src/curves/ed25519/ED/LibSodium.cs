@@ -50,15 +50,19 @@ internal static unsafe partial class LibSodium
     /// </summary>
     public static void ED25519SignDetached(ReadOnlySpan<byte> secretKey, ReadOnlySpan<byte> data, Span<byte> signature)
     {
+        Span<byte> detachedSignature = stackalloc byte[ED25519_SIGNATURE_BYTES];
+
         fixed(byte* secretKeyPtr = secretKey)
         fixed(byte* dataPtr = data)
-        fixed(byte* signaturePtr = signature)
+        fixed(byte* signaturePtr = detachedSignature)
         {
             if(crypto_sign_ed25519_detached(signaturePtr, null, dataPtr, (ulong) data.Length, secretKeyPtr) != 0)
             {
                 throw new InvalidOperationException("Signing with ed25519 failed");
             }
         }
+
+        detachedSignature.CopyTo(signature);
     }
 
     /// <summary>
