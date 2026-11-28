@@ -16,8 +16,7 @@ Installing a curve package will provide a singleton instance of that specific cu
 
 #### `Keysmith.Net.Secp256k1`
 
-Requires the [secp256k1 c library](https://github.com/bitcoin-core/secp256k1) in the same directory as your binary to work.
-Consider building it from source or installing the `Secp256k1.Native` package which bundles it for you.
+Uses [Secp256k1.Net](https://github.com/zone117x/Secp256k1.Net) behind the scenes, which ships prebuilt binaries of the [secp256k1 c library](https://github.com/bitcoin-core/secp256k1) for Windows, Linux (glibc & musl) and macOS.
 
 #### `Keysmith.Net.ED25519`
 

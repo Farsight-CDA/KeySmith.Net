@@ -10,18 +10,15 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.x"
 
       - name: Restore dependencies
         run: dotnet restore
-
-      - name: Run Tests
-        run: dotnet test
 
       - name: Calculate next package version
         id: package_version
@@ -49,6 +46,9 @@ jobs:
 
       - name: Build the project
         run: dotnet build --configuration Release --no-restore /p:Version=${{ steps.package_version.outputs.version }} /p:FileVersion=${{ steps.package_version.outputs.file_version }}
+
+      - name: Run Tests
+        run: dotnet test --configuration Release --no-build
 
       - name: Pack the project
         run: dotnet pack --configuration Release --no-build --output ./nupkgs /p:Version=${{ steps.package_version.outputs.version }}
