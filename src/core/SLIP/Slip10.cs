@@ -51,7 +51,7 @@ public static class Slip10
         {
             return false;
         }
-        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32)
+        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32 || keyDestination.Overlaps(chainCodeDestination))
         {
             return false;
         }
@@ -97,7 +97,7 @@ public static class Slip10
         {
             return false;
         }
-        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32)
+        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32 || keyDestination.Overlaps(chainCodeDestination))
         {
             return false;
         }
@@ -150,7 +150,7 @@ public static class Slip10
         {
             return false;
         }
-        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32)
+        if(keyDestination.Length != 32 || chainCodeDestination.Length != 32 || keyDestination.Overlaps(chainCodeDestination))
         {
             return false;
         }

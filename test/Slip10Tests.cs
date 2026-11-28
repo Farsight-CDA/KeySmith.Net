@@ -46,6 +46,56 @@ public class Slip10Tests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(16)]
+    [InlineData(31)]
+    public void TryGetMasterKeyFromSeed_Should_Fail_WhenDestinationsOverlap(int chainCodeOffset)
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        byte[] buffer = new byte[64];
+
+        bool success = Slip10.TryGetMasterKeyFromSeed(Secp256k1.Instance, seed,
+            buffer.AsSpan(0, 32), buffer.AsSpan(chainCodeOffset, 32));
+
+        Assert.False(success);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(16)]
+    [InlineData(31)]
+    public void TryDerivePath_Should_Fail_WhenDestinationsOverlap(int chainCodeOffset)
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        byte[] buffer = new byte[64];
+
+        bool rawSuccess = Slip10.TryDerivePath(Secp256k1.Instance, seed,
+            buffer.AsSpan(0, 32), buffer.AsSpan(chainCodeOffset, 32), 0u, 1u);
+        bool stringSuccess = Slip10.TryDerivePath(Secp256k1.Instance, seed,
+            buffer.AsSpan(0, 32), buffer.AsSpan(chainCodeOffset, 32), "m/0/1");
+
+        Assert.False(rawSuccess);
+        Assert.False(stringSuccess);
+    }
+
+    [Fact]
+    public void TryDerivePath_Should_Succeed_WhenDestinationsAreAdjacent()
+    {
+        byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
+        byte[] buffer = new byte[64];
+        var (expectedKey, expectedChainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, "m/0/1");
+
+        bool success = Slip10.TryDerivePath(Secp256k1.Instance, seed,
+            buffer.AsSpan(0, 32), buffer.AsSpan(32, 32), "m/0/1");
+
+        Assert.True(success);
+        Assert.Equal(expectedKey, buffer[..32]);
+        Assert.Equal(expectedChainCode, buffer[32..]);
+    }
+
+    [Theory]
     [MemberData(nameof(Slip10TestVectors.Secp256k1), MemberType = typeof(Slip10TestVectors))]
     public void Secp256k1_Should_DeriveCorrectKeys_UsingTestVectors(Slip10TestVector testVector)
     {
