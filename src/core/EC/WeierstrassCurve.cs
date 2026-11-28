@@ -168,19 +168,21 @@ public abstract class WeierstrassCurve : ECCurve
                 // SLIP-10 / BIP32: the derived key is invalid if parse256(IL) >= n or ki == 0
                 if(ilNum < N)
                 {
-                newKeyNum = (ilNum + currentKeyNum) % N;
+                    newKeyNum = (ilNum + currentKeyNum) % N;
 
-                if(IsValidPrivateKey(newKeyNum))
-                {
-                    break;
-                }
+                    if(IsValidPrivateKey(newKeyNum))
+                    {
+                        break;
+                    }
                 }
 
                 dataBuffer[0] = 1;
                 newChainCode.CopyTo(dataBuffer[1..]);
             }
 
-            _ = newKeyNum.TryWriteBytes(currentKey, out _, isUnsigned: true, isBigEndian: true);
+            int byteCount = newKeyNum.GetByteCount(isUnsigned: true);
+            currentKey.Clear();
+            _ = newKeyNum.TryWriteBytes(currentKey[^byteCount..], out _, isUnsigned: true, isBigEndian: true);
             newChainCode.CopyTo(currentChainCode);
         }
         finally
