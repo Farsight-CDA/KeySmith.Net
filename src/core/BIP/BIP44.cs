@@ -1,7 +1,6 @@
 using Keysmith.Net.SLIP;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Text;
 
 namespace Keysmith.Net.BIP;
 
@@ -21,21 +20,6 @@ public static class BIP44
         => $"m/44'/{(int) Slip44CoinType.Ethereum}'/0'/0/{EnsureValidIndex(accountIndex)}";
 
     /// <summary>
-    /// Constructs a derivation path typically used by EVM chains and writes it to a provided span.
-    /// </summary>
-    /// <param name="destination"></param>
-    /// <param name="accountIndex"></param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="accountIndex"/> is greater than or equal to <see cref="Slip10.HARDENED_OFFSET"/>.</exception>
-    public static void Ethereum(Span<uint> destination, uint accountIndex = 0)
-        => WriteInto(destination,
-            Slip10.HARDENED_OFFSET + 44,
-            Slip10.HARDENED_OFFSET + (uint) Slip44CoinType.Ethereum,
-            Slip10.HARDENED_OFFSET + 0,
-            0,
-            EnsureValidIndex(accountIndex)
-        );
-
-    /// <summary>
     /// Constructs a derivation path typically used by Cosmos chains.
     /// </summary>
     /// <param name="accountIndex"></param>
@@ -45,21 +29,6 @@ public static class BIP44
         => $"m/44'/{(int) Slip44CoinType.Cosmos}'/0'/0/{EnsureValidIndex(accountIndex)}";
 
     /// <summary>
-    /// Constructs a derivation path typically used by Cosmos chains and writes it to a provided span.
-    /// </summary>
-    /// <param name="destination"></param>
-    /// <param name="accountIndex"></param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="accountIndex"/> is greater than or equal to <see cref="Slip10.HARDENED_OFFSET"/>.</exception>
-    public static void Cosmos(Span<uint> destination, uint accountIndex = 0)
-        => WriteInto(destination,
-            Slip10.HARDENED_OFFSET + 44,
-            Slip10.HARDENED_OFFSET + (uint) Slip44CoinType.Cosmos,
-            Slip10.HARDENED_OFFSET + 0,
-            0,
-            EnsureValidIndex(accountIndex)
-        );
-
-    /// <summary>
     /// Constructs a derivation path typically used by Solana.
     /// </summary>
     /// <param name="accountIndex"></param>
@@ -67,37 +36,6 @@ public static class BIP44
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="accountIndex"/> is greater than or equal to <see cref="Slip10.HARDENED_OFFSET"/>.</exception>
     public static string Solana(uint accountIndex = 0)
         => $"m/44'/{(int) Slip44CoinType.Solana}'/{EnsureValidIndex(accountIndex)}'/0'";
-
-    /// <summary>
-    /// Constructs a derivation path typically used by Solana and writes it to a provided span.
-    /// </summary>
-    /// <param name="destination"></param>
-    /// <param name="accountIndex"></param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="accountIndex"/> is greater than or equal to <see cref="Slip10.HARDENED_OFFSET"/>.</exception>
-    public static void Solana(Span<uint> destination, uint accountIndex = 0)
-        => WriteInto(destination,
-            Slip10.HARDENED_OFFSET + 44,
-            Slip10.HARDENED_OFFSET + (uint) Slip44CoinType.Solana,
-            Slip10.HARDENED_OFFSET + EnsureValidIndex(accountIndex),
-            Slip10.HARDENED_OFFSET + 0
-        );
-
-    /// <summary>
-    /// Creates a BIP44 derivation path string given a span of indexes.
-    /// </summary>
-    /// <param name="indexes"></param>
-    /// <returns></returns>
-    public static string MakePath(params ReadOnlySpan<uint> indexes)
-    {
-        var sb = new StringBuilder("m", indexes.Length * 3);
-        foreach(uint index in indexes)
-        {
-            _ = index < Slip10.HARDENED_OFFSET
-                ? sb.Append(CultureInfo.InvariantCulture, $"/{index}")
-                : sb.Append(CultureInfo.InvariantCulture, $"/{index - Slip10.HARDENED_OFFSET}'");
-        }
-        return sb.ToString();
-    }
 
     /// <summary>
     /// Gets the number of indexes in the given derivation path.
@@ -268,15 +206,5 @@ public static class BIP44
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Slip10.HARDENED_OFFSET, paramName);
         return index;
-    }
-
-    private static void WriteInto(Span<uint> destination, params ReadOnlySpan<uint> values)
-    {
-        if(values.Length != destination.Length)
-        {
-            throw new ArgumentException($"Destination must have a length of {values.Length}.", nameof(destination));
-        }
-
-        values.CopyTo(destination);
     }
 }

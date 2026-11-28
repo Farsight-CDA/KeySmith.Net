@@ -28,7 +28,7 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
 
     /// <summary>
     /// Creates a wallet from a raw private key. The key is used as is, without any derivation.
-    /// To derive the master key from a seed, use a seed constructor with the path <c>"m"</c> or an empty raw path.
+    /// To derive the master key from a seed, use a seed constructor with the path <c>"m"</c>.
     /// </summary>
     /// <param name="curve">Elliptic curve to use</param>
     /// <param name="privateKey">Raw private key, not a seed</param>
@@ -43,35 +43,6 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
     }
     ///
     protected BaseEdwardHdWallet(TCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<char> path)
-    {
-        ArgumentNullException.ThrowIfNull(curve, nameof(curve));
-        _curve = curve;
-
-        _privateKey = new byte[32];
-        Span<byte> buffer = stackalloc byte[32];
-        try
-        {
-            if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
-            {
-                throw new ArgumentException("Invalid path", nameof(path));
-            }
-        }
-        finally
-        {
-            CryptographicOperations.ZeroMemory(buffer);
-        }
-
-        _publicKey = new byte[_curve.PublicKeyLength];
-        curve.MakePublicKey(_privateKey, _publicKey);
-    }
-    /// <summary>
-    /// Creates a wallet by deriving the given raw path from a seed.
-    /// The path is intentionally not <see langword="params"/>: omitting it would silently bind to the private key constructor.
-    /// </summary>
-    /// <param name="curve">Elliptic curve to use</param>
-    /// <param name="seed">Seed to base the derivation on</param>
-    /// <param name="path">Raw path to use. An empty path selects the master key.</param>
-    protected BaseEdwardHdWallet(TCurve curve, ReadOnlySpan<byte> seed, ReadOnlySpan<uint> path)
     {
         ArgumentNullException.ThrowIfNull(curve, nameof(curve));
         _curve = curve;
@@ -123,37 +94,6 @@ public abstract class BaseEdwardHdWallet<TCurve> : IDisposable
         _publicKey = new byte[_curve.PublicKeyLength];
         curve.MakePublicKey(_privateKey, _publicKey);
     }
-    ///
-    protected BaseEdwardHdWallet(TCurve curve, string mnemonic, string passphrase, params ReadOnlySpan<uint> path)
-    {
-        ArgumentNullException.ThrowIfNull(curve, nameof(curve));
-        _curve = curve;
-
-        Span<byte> seed = stackalloc byte[64];
-        Span<byte> buffer = stackalloc byte[32];
-        try
-        {
-            if(!BIP39.TryMnemonicToSeed(seed, mnemonic, passphrase))
-            {
-                throw new ArgumentException("Invalid mnemonics", nameof(mnemonic));
-            }
-
-            _privateKey = new byte[32];
-            if(!Slip10.TryDerivePath(curve, seed, _privateKey, buffer, path))
-            {
-                throw new ArgumentException("Invalid path", nameof(path));
-            }
-        }
-        finally
-        {
-            CryptographicOperations.ZeroMemory(seed);
-            CryptographicOperations.ZeroMemory(buffer);
-        }
-
-        _publicKey = new byte[_curve.PublicKeyLength];
-        curve.MakePublicKey(_privateKey, _publicKey);
-    }
-
     /// <summary>
     /// Signs the given message and returns the signature as an array.
     /// </summary>

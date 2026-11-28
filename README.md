@@ -62,17 +62,15 @@ Takes the seed calculated using BIP39 and derives the master private key and chi
 //Or using spans
 Span<byte> key = stackalloc byte[32];
 Span<byte> chainCode = stackalloc byte[32];
-Span<uint> path = stackalloc uint[5];
-BIP44.Ethereum(path);
 if(!Slip10.TryDerivePath(
     Secp256k1.Instance,
     seed,
     key,
     chainCode,
-    path
+    "m/44'/60'/0'/0/0"
 ))
 {
-    // key or chainCode is not 32 bytes, or they overlap
+    // key or chainCode is not 32 bytes, they overlap, the path is invalid, or the path is not supported by the curve
 }
 ```
 
@@ -91,7 +89,4 @@ This library defines helper methods to construct these paths to be used for BIP3
 ```cs
 string path = BIP44.Ethereum(5);
 //     ^ "m/44'/60'/0'/0/5"
-// Or using spans
-Span<uint> path = stackalloc uint[5];
-BIP44.Ethereum(path, 5);
 ```

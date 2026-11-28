@@ -7,27 +7,29 @@ namespace Keysmith.Net.Tests;
 public class Slip10Tests
 {
     [Fact]
-    public void DerivePath_Should_ReturnMasterKey_WhenRawPathIsEmpty()
+    public void DerivePath_Should_ReturnMasterKey_WhenPathIsRoot()
     {
         byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
         var (expectedKey, expectedChainCode) = Slip10.DeriveMasterKey(Secp256k1.Instance, seed);
 
-        var (key, chainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, ReadOnlySpan<uint>.Empty);
+        var (key, chainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, "m");
 
         Assert.Equal(expectedKey, key);
         Assert.Equal(expectedChainCode, chainCode);
     }
 
     [Fact]
-    public void DerivePath_Should_MatchRawPath_WhenPathExceedsStackallocThreshold()
+    public void TryDerivePath_Should_MatchDerivePath_WhenPathExceedsStackallocThreshold()
     {
         byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
-        uint[] rawPath = Enumerable.Range(0, 300).Select(i => (uint) i).ToArray();
-        string path = $"m/{String.Join('/', rawPath)}";
-        var (expectedKey, expectedChainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, rawPath);
+        string path = $"m/{String.Join('/', Enumerable.Range(0, 300))}";
+        var (expectedKey, expectedChainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, path);
+        byte[] key = new byte[32];
+        byte[] chainCode = new byte[32];
 
-        var (key, chainCode) = Slip10.DerivePath(Secp256k1.Instance, seed, path);
+        bool success = Slip10.TryDerivePath(Secp256k1.Instance, seed, key, chainCode, path);
 
+        Assert.True(success);
         Assert.Equal(expectedKey, key);
         Assert.Equal(expectedChainCode, chainCode);
     }
@@ -84,13 +86,10 @@ public class Slip10Tests
         byte[] seed = Convert.FromHexString("000102030405060708090a0b0c0d0e0f");
         byte[] buffer = new byte[64];
 
-        bool rawSuccess = Slip10.TryDerivePath(Secp256k1.Instance, seed,
-            buffer.AsSpan(0, 32), buffer.AsSpan(chainCodeOffset, 32), 0u, 1u);
-        bool stringSuccess = Slip10.TryDerivePath(Secp256k1.Instance, seed,
+        bool success = Slip10.TryDerivePath(Secp256k1.Instance, seed,
             buffer.AsSpan(0, 32), buffer.AsSpan(chainCodeOffset, 32), "m/0/1");
 
-        Assert.False(rawSuccess);
-        Assert.False(stringSuccess);
+        Assert.False(success);
     }
 
     [Fact]

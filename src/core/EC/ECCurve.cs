@@ -28,7 +28,7 @@ public abstract class ECCurve
 
     internal void DerivePath(ReadOnlySpan<byte> seed,
         Span<byte> keyDestination, Span<byte> chainCodeDestination,
-        params ReadOnlySpan<uint> path)
+        ReadOnlySpan<uint> path)
     {
         if(!IsSupportedPath(path))
         {

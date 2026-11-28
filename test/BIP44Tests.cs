@@ -144,18 +144,6 @@ public class BIP44Tests
         Assert.Equal($"m/44'/60'/0'/0/{maxIndex}", BIP44.Ethereum(maxIndex));
         Assert.Equal($"m/44'/118'/0'/0/{maxIndex}", BIP44.Cosmos(maxIndex));
         Assert.Equal($"m/44'/501'/{maxIndex}'/0'", BIP44.Solana(maxIndex));
-
-        uint[] ethereum = new uint[5];
-        BIP44.Ethereum(ethereum, maxIndex);
-        Assert.Equal(BIP44.Parse(BIP44.Ethereum(maxIndex)), ethereum);
-
-        uint[] cosmos = new uint[5];
-        BIP44.Cosmos(cosmos, maxIndex);
-        Assert.Equal(BIP44.Parse(BIP44.Cosmos(maxIndex)), cosmos);
-
-        uint[] solana = new uint[4];
-        BIP44.Solana(solana, maxIndex);
-        Assert.Equal(BIP44.Parse(BIP44.Solana(maxIndex)), solana);
     }
 
     [Theory]
@@ -166,8 +154,5 @@ public class BIP44Tests
         Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Ethereum(accountIndex));
         Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Cosmos(accountIndex));
         Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Solana(accountIndex));
-        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Ethereum(new uint[5], accountIndex));
-        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Cosmos(new uint[5], accountIndex));
-        Assert.Throws<ArgumentOutOfRangeException>("accountIndex", () => BIP44.Solana(new uint[4], accountIndex));
     }
 }
