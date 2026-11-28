@@ -6,6 +6,10 @@
 		<PackageTags>SLIP10;Secp256k1;BIP32;BIP39;BIP44;Wallet;Bitcoin;Ethereum;Solana;Cardano</PackageTags>
 	</PropertyGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="Keysmith.Net.Tests" />
+	</ItemGroup>
+
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
 	  <NoWarn>CA2214;CA1051</NoWarn>
 	</PropertyGroup>

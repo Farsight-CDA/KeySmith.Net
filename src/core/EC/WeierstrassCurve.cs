@@ -59,15 +59,14 @@ public abstract class WeierstrassCurve : ECCurve
     /// <summary>
     /// Validates if the given key is valid for this ECCurve.
     /// </summary>
+    /// <remarks>
+    /// Runs in constant time with respect to the key value.
+    /// </remarks>
     /// <param name="key"></param>
     /// <returns></returns>
     public bool IsValidPrivateKey(ReadOnlySpan<byte> key)
-    {
-        var n = NBytes;
-        return key.Length == n.Length
-            && key.IndexOfAnyExcept((byte) 0) != -1
-            && key.SequenceCompareTo(n) < 0;
-    }
+        => key.Length == PrivateKeyLength
+        && ScalarArithmetic.IsInRange(key, NBytes);
 
     /// <summary>
     /// Creates a compressed public key using the private key on this curve and writes it to a given destination buffer.
@@ -163,6 +162,7 @@ public abstract class WeierstrassCurve : ECCurve
     {
         Span<byte> dataBuffer = stackalloc byte[37];
         Span<byte> digest = stackalloc byte[64];
+        Span<byte> newKey = stackalloc byte[32];
 
         try
         {
@@ -177,9 +177,6 @@ public abstract class WeierstrassCurve : ECCurve
 
             BinaryPrimitives.WriteUInt32BigEndian(dataBuffer[^4..], index);
 
-            var currentKeyNum = new BigInteger(currentKey, isUnsigned: true, isBigEndian: true);
-            BigInteger newKeyNum = 0;
-
             var il = digest[..32];
             var newChainCode = digest[32..];
 
@@ -187,32 +184,25 @@ public abstract class WeierstrassCurve : ECCurve
             {
                 _ = HMACSHA512.HashData(currentChainCode, dataBuffer, digest);
 
-                var ilNum = new BigInteger(il, isUnsigned: true, isBigEndian: true);
-
                 // SLIP-10 / BIP32: the derived key is invalid if parse256(IL) >= n or ki == 0
-                if(ilNum < N)
+                // currentKey is always a valid private key here, as required by TryAddMod
+                if(ScalarArithmetic.TryAddMod(currentKey, il, NBytes, newKey))
                 {
-                    newKeyNum = (ilNum + currentKeyNum) % N;
-
-                    if(IsValidPrivateKey(newKeyNum))
-                    {
-                        break;
-                    }
+                    break;
                 }
 
                 dataBuffer[0] = 1;
                 newChainCode.CopyTo(dataBuffer[1..]);
             }
 
-            int byteCount = newKeyNum.GetByteCount(isUnsigned: true);
-            currentKey.Clear();
-            _ = newKeyNum.TryWriteBytes(currentKey[^byteCount..], out _, isUnsigned: true, isBigEndian: true);
+            newKey.CopyTo(currentKey);
             newChainCode.CopyTo(currentChainCode);
         }
         finally
         {
             CryptographicOperations.ZeroMemory(dataBuffer);
             CryptographicOperations.ZeroMemory(digest);
+            CryptographicOperations.ZeroMemory(newKey);
         }
     }
 }
